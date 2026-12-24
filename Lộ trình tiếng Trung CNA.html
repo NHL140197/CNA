@@ -1,0 +1,410 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lộ trình tiếng Trung CNA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Trang tự học tiếng Trung bằng tiếng Việt từ số 0 đến HSK3.">
+<style>
+/* Bố cục: một cột rộng tối đa 860px, menu dạng lưới, thẻ từ kiểu ô tập viết 田字格 */
+:root{--bg:#f3f6f5;--card:#ffffff;--fg:#17262b;--muted:#53666c;--line:#c9d6d4;--accent:#0b6b62;--on:#ffffff;--seal:#b3261e;--soft:#e2efec;
+--sans:"Be Vietnam Pro",system-ui,sans-serif;--han:"Noto Serif SC","Songti SC",SimSun,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a1d;--card:#182629;--fg:#e8f1ef;--muted:#a3b8b8;--line:#33484c;--accent:#56c7b8;--on:#08211e;--seal:#ff8a7e;--soft:#1f3636;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a1d;--card:#182629;--fg:#e8f1ef;--muted:#a3b8b8;--line:#33484c;--accent:#56c7b8;--on:#08211e;--seal:#ff8a7e;--soft:#1f3636;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:19px/1.6 var(--sans)}
+.wrap{max-width:860px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:1.6rem;line-height:1.3;margin:0}
+h2{font-size:1.35rem;margin:28px 0 12px}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+button{font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:10px 8px;min-height:52px;cursor:pointer}
+button:focus-visible,input:focus-visible+span{outline:3px solid var(--seal);outline-offset:2px}
+nav button[aria-current="page"],button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.stat{flex:1 1 180px;background:var(--soft);border-radius:12px;padding:12px 16px}
+.stat b{display:block;font-size:2.2rem;line-height:1.2;color:var(--seal);font-variant-numeric:tabular-nums}
+.task{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}
+.task input{width:30px;height:30px;flex:none;margin:2px 0 0;accent-color:var(--accent)}
+.task span{min-width:0}
+.task.done{background:var(--soft);border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.han{font-family:var(--han)}
+.card{width:100%;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border-radius:16px;padding:20px;
+background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,var(--card)}
+.card.back{background:var(--card);border-color:var(--accent)}
+.card .big{font-size:clamp(4.5rem,22vw,7.5rem);line-height:1.2;background:var(--card);padding:0 12px}
+.card .py{font-size:1.5rem;color:var(--seal)}
+.card .vi{font-size:1.6rem;font-weight:700}
+.card .ex{border-top:1px solid var(--line);padding-top:12px;margin-top:8px;width:100%}
+.card .ex .han{font-size:1.8rem}
+.row{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-top:12px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.list button{text-align:center}
+.list .han{display:block;font-size:2rem}
+.list small{display:block;font-size:.85rem;color:var(--muted)}
+.list .known{border-color:var(--accent);background:var(--soft)}
+.soon{text-align:center;background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:48px 16px;margin-top:24px}
+@media (max-width:420px){body{font-size:18px}nav{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>
+.lesson-list details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.lesson-list summary{cursor:pointer;font-weight:700}
+.lesson-list button{display:block;width:100%;text-align:left;margin-top:8px}
+button:disabled{opacity:.55;cursor:not-allowed}
+.example,.feedback,.quiz fieldset{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.feedback.good{background:var(--soft);border-color:var(--accent)}
+.chinese,.word-line{font-size:1.65rem;line-height:1.7}
+.pinyin{color:var(--seal);font-size:1rem}
+.quiz fieldset{min-width:0}
+.quiz legend{font-weight:700;padding:0 5px;white-space:pre-line}
+.option{display:flex;gap:10px;align-items:center;padding:8px;cursor:pointer}
+.option input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+textarea{width:100%;font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:10px}
+button.word{min-height:0;padding:0 2px;border:0;border-bottom:1px dotted var(--accent);border-radius:3px;background:transparent;font:inherit;color:inherit}
+.word-tip{display:inline-block;font:.9rem/1.5 var(--sans);background:var(--soft);border-radius:6px;padding:3px 8px;color:var(--fg)}
+.order-answer{padding:10px;background:var(--soft);border-radius:8px}
+@media(max-width:600px){nav{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style id="cna-neon-theme">
+:root{
+  --bg:#fff7fb;
+  --card:rgba(255,255,255,.94);
+  --fg:#23133f;
+  --muted:#69567f;
+  --line:#d8b6ff;
+  --accent:#7c3cff;
+  --on:#ffffff;
+  --seal:#ff3ea5;
+  --soft:#fff0a8;
+  --cyan:#18c9c8;
+  --pink:#ff4d8d;
+  --yellow:#ffe45e;
+  --orange:#ff8f3d;
+  --green:#58d68d;
+  --purple:#9b5cff;
+}
+body{
+  background:
+    radial-gradient(circle at 8% 12%,rgba(255,62,165,.22),transparent 28%),
+    radial-gradient(circle at 92% 18%,rgba(24,201,200,.22),transparent 26%),
+    radial-gradient(circle at 82% 82%,rgba(255,228,94,.30),transparent 24%),
+    linear-gradient(135deg,#fff7fb 0%,#effcff 50%,#fff5d6 100%);
+  background-attachment:fixed;
+  color:var(--fg);
+}
+body::before,body::after{
+  content:"";
+  position:fixed;
+  z-index:-1;
+  width:260px;
+  height:260px;
+  border-radius:50%;
+  filter:blur(8px);
+  opacity:.22;
+  pointer-events:none;
+}
+body::before{left:-120px;bottom:-100px;background:conic-gradient(from 90deg,#ff4d8d,#ffe45e,#18c9c8,#7c3cff,#ff4d8d)}
+body::after{right:-130px;top:-110px;background:conic-gradient(from 210deg,#18c9c8,#ffe45e,#ff4d8d,#7c3cff,#18c9c8)}
+.wrap{
+  position:relative;
+  max-width:920px;
+  padding-top:26px;
+}
+header{
+  position:relative;
+  padding:22px 22px 18px;
+  border:3px solid transparent;
+  border-radius:24px;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.96),rgba(255,245,209,.96)) padding-box,
+    linear-gradient(135deg,#ff4d8d,#ffe45e,#18c9c8,#7c3cff,#ff4d8d) border-box;
+  box-shadow:0 16px 35px rgba(124,60,255,.16),0 8px 0 rgba(255,228,94,.45);
+  overflow:hidden;
+}
+header::after{
+  content:"";
+  position:absolute;
+  width:130px;
+  height:130px;
+  right:-55px;
+  top:-75px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--cyan),var(--pink));
+  opacity:.38;
+}
+h1{
+  position:relative;
+  z-index:1;
+  width:max-content;
+  max-width:100%;
+  font-size:clamp(1.55rem,5vw,2.25rem);
+  font-weight:900;
+  letter-spacing:-.02em;
+  background:linear-gradient(90deg,#f02d82,#7756f3,#08aaa8);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  text-shadow:0 2px 18px rgba(124,60,255,.10);
+}
+h2{
+  color:#3d1c78;
+  padding-left:10px;
+  border-left:7px solid var(--pink);
+  background:linear-gradient(90deg,rgba(255,228,94,.45),transparent);
+}
+.muted{color:var(--muted)}
+nav{margin-top:18px;gap:10px}
+nav button,button{
+  border:2px solid transparent;
+  border-radius:14px;
+  background:
+    linear-gradient(var(--card),var(--card)) padding-box,
+    linear-gradient(135deg,#ff86b9,#9f85ff,#67d8cf) border-box;
+  box-shadow:0 5px 14px rgba(67,43,120,.10);
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+nav button:hover,button:hover{
+  transform:translateY(-3px) rotate(-.4deg);
+  box-shadow:0 9px 20px rgba(124,60,255,.18);
+  filter:saturate(1.2);
+}
+nav button:active,button:active{transform:translateY(0) scale(.98)}
+nav button[aria-current="page"],button.primary{
+  background:linear-gradient(135deg,#ff4d8d 0%,#ff8f3d 48%,#7c3cff 100%);
+  border-color:transparent;
+  color:#fff;
+  box-shadow:0 8px 20px rgba(255,77,141,.30);
+  text-shadow:0 1px 2px rgba(74,21,76,.25);
+}
+button:focus-visible,input:focus-visible+span{
+  outline:4px solid #18c9c8;
+  outline-offset:3px;
+}
+.stats{gap:14px}
+.stat{
+  border:2px solid rgba(255,255,255,.85);
+  border-radius:18px;
+  background:linear-gradient(135deg,#fff0a8,#ffc4de);
+  box-shadow:0 10px 24px rgba(255,77,141,.12);
+}
+.stat:nth-child(2){background:linear-gradient(135deg,#baf7ef,#cfc1ff)}
+.stat b{
+  background:linear-gradient(90deg,#ef2d78,#7651ed);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.task{
+  border:2px solid #dfc8ff;
+  border-radius:18px;
+  background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(244,248,255,.98));
+  box-shadow:0 8px 18px rgba(70,50,135,.08);
+}
+.task.done{
+  border-color:#43c89a;
+  background:linear-gradient(135deg,#cffff2,#fff1a8);
+}
+.task input{accent-color:#ff4d8d}
+.card{
+  min-height:360px;
+  border:3px solid transparent;
+  background:
+    linear-gradient(rgba(255,255,255,.96),rgba(255,255,255,.96)) padding-box,
+    linear-gradient(135deg,#ff4d8d,#ffe45e,#18c9c8,#7c3cff) border-box;
+  box-shadow:0 18px 38px rgba(124,60,255,.16);
+  background-image:
+    linear-gradient(rgba(216,182,255,.55),rgba(216,182,255,.55)) center/100% 2px no-repeat,
+    linear-gradient(rgba(216,182,255,.55),rgba(216,182,255,.55)) center/2px 100% no-repeat,
+    radial-gradient(circle at 20% 20%,rgba(255,228,94,.38),transparent 28%),
+    radial-gradient(circle at 82% 82%,rgba(24,201,200,.25),transparent 30%),
+    linear-gradient(135deg,rgba(255,255,255,.98),rgba(250,244,255,.98));
+}
+.card.back{
+  border-color:transparent;
+  background:
+    linear-gradient(135deg,#fff 0%,#fff3fb 100%) padding-box,
+    linear-gradient(135deg,#ff4d8d,#ffe45e,#18c9c8,#7c3cff) border-box;
+}
+.card .big{
+  color:#2d165e;
+  background:linear-gradient(135deg,#ffffff 20%,#fff5bb 100%);
+  border:3px solid #ffc1d7;
+  border-radius:18px;
+  box-shadow:8px 8px 0 #cfc1ff,-8px -8px 0 #aef3e9;
+}
+.card .py{color:#f02d82;font-weight:800}
+.card .vi{color:#4a2aa5}
+.list button{background:linear-gradient(135deg,#fff,#fff7df)}
+.list button:nth-child(3n+1){border-color:#ff91be}
+.list button:nth-child(3n+2){border-color:#72deda}
+.list button:nth-child(3n){border-color:#b59cff}
+.list .known{background:linear-gradient(135deg,#ccfff3,#fff1a8);border-color:#43c89a}
+.lesson-list details,.example,.feedback,.quiz fieldset,.soon{
+  border:2px solid #dbc7ff;
+  background:rgba(255,255,255,.94);
+  box-shadow:0 8px 22px rgba(124,60,255,.09);
+}
+.lesson-list summary{color:#5427a8}
+.feedback.good{background:linear-gradient(135deg,#cffff2,#fff1a8);border-color:#43c89a}
+.pinyin,.word-tip{color:#e82d82}
+.word-tip{background:#fff1a8;font-weight:700}
+.order-answer{background:linear-gradient(135deg,#dffbf4,#fff0a8)}
+textarea{border-color:#b59cff;background:rgba(255,255,255,.96)}
+.option:hover{background:linear-gradient(90deg,#fff0a8,rgba(255,255,255,.2));border-radius:10px}
+.soon{
+  border-style:solid;
+  background:linear-gradient(135deg,#fff0a8,#ffc9df,#bbf5ec);
+}
+@media (max-width:600px){
+  .wrap{padding-top:12px}
+  header{padding:16px 14px;border-radius:18px}
+  h1{font-size:1.55rem}
+  .card{min-height:330px}
+  body{background-attachment:scroll}
+}
+@media (prefers-reduced-motion:no-preference){
+  header h1{animation:cna-glow 3s ease-in-out infinite alternate}
+  @keyframes cna-glow{from{filter:drop-shadow(0 2px 4px rgba(255,77,141,.12))}to{filter:drop-shadow(0 4px 9px rgba(124,60,255,.28))}}
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Lộ trình tiếng Trung CNA</h1>
+    <p class="muted">Mục tiêu: từ số 0 đến HSK3, mỗi ngày 60 phút<br>Để giao tiếp hằng ngày, làm việc, du học và du lịch</p>
+    <nav id="nav" aria-label="Menu"></nav>
+  </header>
+  <main id="main"></main>
+</div>
+
+<script>
+/* ===== DỮ LIỆU BÀI HỌC =====
+   Muốn thêm bài: chép một khối { chuDe, tu:[...] } và sửa nội dung.
+   Mỗi từ: [chữ Hán, pinyin, nghĩa, câu ví dụ, pinyin câu, nghĩa câu] */
+const BAI_HOC = [
+  { chuDe: "Đời sống hằng ngày", tu: [
+    ["起床","qǐchuáng","thức dậy","我六点起床。","Wǒ liù diǎn qǐchuáng.","Tôi thức dậy lúc 6 giờ."],
+    ["刷牙","shuā yá","đánh răng","我每天早上刷牙。","Wǒ měi tiān zǎoshang shuā yá.","Sáng nào tôi cũng đánh răng."],
+    ["洗脸","xǐ liǎn","rửa mặt","他在洗脸。","Tā zài xǐ liǎn.","Anh ấy đang rửa mặt."],
+    ["早饭","zǎofàn","bữa sáng","你吃早饭了吗？","Nǐ chī zǎofàn le ma?","Bạn ăn sáng chưa?"],
+    ["吃","chī","ăn","我们吃面条。","Wǒmen chī miàntiáo.","Chúng tôi ăn mì."],
+    ["喝","hē","uống","我喜欢喝茶。","Wǒ xǐhuan hē chá.","Tôi thích uống trà."],
+    ["水","shuǐ","nước","请给我一杯水。","Qǐng gěi wǒ yì bēi shuǐ.","Làm ơn cho tôi một cốc nước."],
+    ["米饭","mǐfàn","cơm","这个米饭很好吃。","Zhège mǐfàn hěn hǎochī.","Cơm này rất ngon."],
+    ["家","jiā","nhà, gia đình","我家有四口人。","Wǒ jiā yǒu sì kǒu rén.","Nhà tôi có bốn người."],
+    ["上班","shàngbān","đi làm","妈妈八点上班。","Māma bā diǎn shàngbān.","Mẹ đi làm lúc 8 giờ."],
+    ["学习","xuéxí","học tập","我在学习汉语。","Wǒ zài xuéxí Hànyǔ.","Tôi đang học tiếng Trung."],
+    ["回家","huí jiā","về nhà","我下午五点回家。","Wǒ xiàwǔ wǔ diǎn huí jiā.","5 giờ chiều tôi về nhà."],
+    ["睡觉","shuìjiào","đi ngủ","我十一点睡觉。","Wǒ shíyī diǎn shuìjiào.","Tôi đi ngủ lúc 11 giờ."],
+    ["买","mǎi","mua","我想买水果。","Wǒ xiǎng mǎi shuǐguǒ.","Tôi muốn mua hoa quả."],
+    ["钱","qián","tiền","这个多少钱？","Zhège duōshao qián?","Cái này bao nhiêu tiền?"],
+    ["今天","jīntiān","hôm nay","今天很热。","Jīntiān hěn rè.","Hôm nay rất nóng."],
+    ["明天","míngtiān","ngày mai","明天见！","Míngtiān jiàn!","Hẹn mai gặp!"],
+    ["现在","xiànzài","bây giờ","现在几点？","Xiànzài jǐ diǎn?","Bây giờ là mấy giờ?"],
+    ["朋友","péngyou","bạn bè","他是我的朋友。","Tā shì wǒ de péngyou.","Anh ấy là bạn của tôi."],
+    ["看","kàn","xem, nhìn","晚上我看电视。","Wǎnshang wǒ kàn diànshì.","Buổi tối tôi xem tivi."]
+  ]}
+];
+
+const TU = BAI_HOC.flatMap(b => b.tu.map(t => ({han:t[0],py:t[1],vi:t[2],cau:t[3],cauPy:t[4],cauVi:t[5],chuDe:b.chuDe})));
+const KHOA = "cna-tien-do";
+let luu = {ngay:{}, thuoc:{}};
+let luuDuoc = true;
+try { const d = JSON.parse(localStorage.getItem(KHOA)); if (d) luu = {ngay:d.ngay||{}, thuoc:d.thuoc||{}}; }
+catch(e) { luuDuoc = false; }
+function ghi(){ try { localStorage.setItem(KHOA, JSON.stringify(luu)); } catch(e) { luuDuoc = false; } }
+
+const maNgay = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const SO_VIEC = 4;
+const xong = k => (luu.ngay[k]||[]).filter(Boolean).length === SO_VIEC;
+function chuoiNgay(){
+  const d = new Date(); let n = 0;
+  if (!xong(maNgay(d))) d.setDate(d.getDate()-1);
+  while (xong(maNgay(d))) { n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+/* Nhóm 10 từ của hôm nay: chuyển nhóm sau mỗi ngày học xong đủ việc */
+function nhomHomNay(){
+  const truoc = Object.keys(luu.ngay).filter(k => k < maNgay(new Date()) && xong(k)).length;
+  const soNhom = Math.ceil(TU.length/10);
+  const i = truoc % soNhom;
+  return {so:i+1, batDau:i*10, tu:TU.slice(i*10, i*10+10)};
+}
+
+const MENU = ["Trang chủ","Từ vựng","Ngữ pháp","Nghe","Nói","Đọc","Viết","Ôn tập","Lịch sử"];
+let trang = "Trang chủ", viTri = 0, lat = false;
+const main = document.getElementById("main");
+const nut = (nhan, fn, lop) => { const b=document.createElement("button"); b.type="button"; b.innerHTML=nhan; if(lop)b.className=lop; b.onclick=fn; return b; };
+const el = (tag, html, lop) => { const e=document.createElement(tag); e.innerHTML=html; if(lop)e.className=lop; return e; };
+
+function moTrang(t){ dungGiong(); dungHoatDongMoi(); trang=t; lat=false; ve(); }
+
+function ve(){
+  const nav = document.getElementById("nav");
+  nav.replaceChildren(...MENU.map(m => { const b=nut(m,()=>moTrang(m)); if(m===trang)b.setAttribute("aria-current","page"); return b; }));
+  main.replaceChildren();
+  if (trang==="Trang chủ") veTrangChu();
+  else if (trang==="Từ vựng") veTuVung();
+  else if (trang==="Ngữ pháp") veNguPhap();
+  else if (trang==="Đọc") veDoc();
+  else if (trang==="Nghe") veNghe();
+  else if (trang==="Ôn tập") veOnTap();
+  else if (trang==="Nói") veThucHanh("noi");
+  else if (trang==="Viết") veThucHanh("viet");
+  else if (trang==="Lịch sử") veLichSu();
+  else main.append(el("div","<h2>"+trang+"</h2><p>Sắp có</p>","soon"));
+}
+
+function veTrangChu(){
+  const k = maNgay(new Date()), nhom = nhomHomNay(), dau = luu.ngay[k]||[];
+  const soXong = dau.filter(Boolean).length;
+  const daThuoc = TU.filter(t => luu.thuoc[t.han]).length;
+  main.append(el("div",
+    '<div class="stat"><b>'+chuoiNgay()+'</b>ngày học liên tiếp</div>'+
+    '<div class="stat"><b>'+daThuoc+'/'+TU.length+'</b>từ đã thuộc</div>',"stats"));
+  if (!luuDuoc) main.append(el("p","Trình duyệt đang chặn lưu dữ liệu, tiến độ sẽ mất khi đóng trang."));
+  main.append(el("h2","Hôm nay học gì"), el("p",new Date().toLocaleDateString("vi-VN",{weekday:"long",day:"numeric",month:"numeric",year:"numeric"}),"muted"));
+  const viec = [
+    ["Học 10 từ mới (20 phút)","Vào Từ vựng, lật thẻ nhóm "+nhom.so+": <span class='han'>"+nhom.tu.map(t=>t.han).join("、")+"</span>"],
+    ["Đọc to và đặt câu (15 phút)","Đọc mỗi câu ví dụ 3 lần. Tự nói thêm vài câu dùng khi giao tiếp, đi làm hoặc đi du lịch."],
+    ["Chép tay chữ Hán (15 phút)","Viết mỗi từ mới 5 lần ra giấy."],
+    ["Ôn lại (10 phút)","Nhìn chữ Hán, tự nói nghĩa rồi mới lật thẻ."]
+  ];
+  viec.forEach((v,i) => {
+    const l = el("label",'<input type="checkbox" id="viec'+i+'"><span><strong>'+v[0]+'</strong><br>'+v[1]+'</span>',"task"+(dau[i]?" done":""));
+    const c = l.querySelector("input"); c.checked = !!dau[i];
+    c.onchange = () => { const a = luu.ngay[k]||Array(SO_VIEC).fill(false); a[i]=c.checked; luu.ngay[k]=a; ghi(); ghiLichSu("Trang chủ","viec","Việc học hôm nay",a.filter(Boolean).length,"",SO_VIEC); ve(); document.getElementById("viec"+i).focus(); };
+    main.append(l);
+  });
+  main.append(el("p", soXong===SO_VIEC ? "<strong>Bạn đã học xong hôm nay.</strong>" : "Đã xong "+soXong+"/"+SO_VIEC+" việc. Đánh dấu đủ "+SO_VIEC+" việc thì ngày hôm nay mới được tính."));
+  main.append(nut("Học từ hôm nay", () => { viTri=nhom.batDau; moTrang("Từ vựng"); }, "primary"));
+}
+
+function veTuVung(){
+  const t = TU[viTri];
+  main.append(el("h2","Từ vựng: "+t.chuDe), el("p","Thẻ "+(viTri+1)+"/"+TU.length+". Chạm vào thẻ để lật.","muted"));
+  const the = nut(lat
+    ? '<span class="han" lang="zh-CN" style="font-size:3rem">'+t.han+'</span><span class="py">'+t.py+'</span><span class="vi">'+t.vi+'</span><span class="ex"><span class="han" lang="zh-CN">'+t.cau+'</span><br><span class="py" style="font-size:1.1rem">'+t.cauPy+'</span><br>'+t.cauVi+'</span>'
+    : '<span class="han big" lang="zh-CN">'+t.han+'</span>',
+    () => { lat=!lat; ve(); document.querySelector(".card").focus(); }, "card"+(lat?" back":""));
+  main.append(the);
+  const hang = el("div","","row");
+  const di = b => { viTri=(viTri+b+TU.length)%TU.length; lat=false; ve(); };
+  hang.append(
+    nut("← Trước", () => di(-1)),
+    nut(luu.thuoc[t.han] ? "✓ Đã thuộc" : "Đánh dấu thuộc", () => { luu.thuoc[t.han]=!luu.thuoc[t.han]; ghi(); ve(); }, luu.thuoc[t.han]?"primary":""),
+    nut("Sau →", () => di(1)));
+  main.append(hang, el("h2","Tất cả "+TU.length+" từ"));
+  const ds = el("div","","list");
+  TU.forEach((w,i) => ds.append(nut('<span class="han" lang="zh-CN">'+w.han+'</span>'+w.py+'<small>'+w.vi+(luu.thuoc[w.han]?" ✓":"")+'</small>',
+    () => { viTri=i; lat=false; ve(); document.querySelector(".card").scrollIntoView({block:"center"}); }, luu.thuoc[w.han]?"known":"")));
+  main.append(ds);
+}
+/* Qua ngày mới mà trang vẫn mở thì vẽ lại */
+document.addEventListener("visibilitychange", () => { if (!document.hidden) ve(); });
+</script>
+<script src="cna-data.js"></script>
+<script src="cna-app.js"></script>
+<script src="cna-practice.js"></script>
+<script>ve();</script>
+
+</body></html>
