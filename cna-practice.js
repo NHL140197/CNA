@@ -211,7 +211,8 @@ function veThucHanh(loai){
     main.append(el("h3","Từ vựng nên dùng"));
     const words=el("div","","chips");
     b.tu.split(";").forEach(w=>{const [h,p,v]=w.split("|");words.append(el("span",thoat(h)+" · "+thoat(p)+" · "+thoat(v),"word-tip"));});
-    main.append(words,el("h3","Bài nói mẫu"),el("div",'<div class="han chinese">'+thoat(b.mau)+'</div><div class="pinyin">'+thoat(b.pinyin)+'</div>',"example"));
+    main.append(words,el("h3","Bài nói mẫu"),nut("🔊 Nghe bài nói mẫu",()=>docGiong(b.mau),"primary"),
+      el("div",'<div class="han chinese">'+thoat(b.mau)+'</div><div class="pinyin">'+thoat(b.pinyin)+'</div>',"example"));
     const clock=el("div","","feedback good");
     const time=el("strong","02:00");time.id="dong-ho-noi";
     clock.append(el("p","Đồng hồ 2 phút"),time);

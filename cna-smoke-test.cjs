@@ -82,7 +82,23 @@ vm.runInContext(`
   });
   MENU.forEach(m=>moTrang(m));veOnTap();
   veNenTang();
-  hsk1CourseIndex=0;veKhoaHocHSK1();
+  hsk1CourseIndex=0;trang="Lộ trình HSK 1";ve();
+  const pageNodes=root=>[root,...(root.children||[]).filter(x=>x&&typeof x==="object").flatMap(pageNodes)];
+  let page=pageNodes(main),lessonPicker=page.find(x=>x.tagName==="SELECT");
+  if(!lessonPicker||lessonPicker.children.length!==15||lessonPicker.attributes["aria-label"]!=="Chọn bài học HSK 1")
+    throw Error("Bộ chọn phải gọn, truy cập được và chứa đủ 15 bài");
+  let selectedLesson=page.find(x=>x.tagName==="SECTION");
+  if(!selectedLesson||!selectedLesson.innerHTML.includes("你好！")||selectedLesson.innerHTML.includes("谢谢你！"))
+    throw Error("Chỉ bài đang chọn được hiển thị");
+  lessonPicker.value="1";lessonPicker.onchange();
+  page=pageNodes(main);
+  selectedLesson=page.find(x=>x.tagName==="SECTION");
+  if(hsk1CourseIndex!==1||!selectedLesson?.innerHTML.includes("谢谢你！")||
+    selectedLesson.innerHTML.includes("你叫什么名字？"))
+    throw Error("Chọn bài cần hiển thị riêng bài được chọn");
+  lessonPicker=page.find(x=>x.tagName==="SELECT");
+  if(!lessonPicker||lessonPicker.children.length!==15||lessonPicker.value!=="1")
+    throw Error("Bộ chọn không giữ bài hiện tại sau khi đổi");
   if(!JSON.stringify(HSK1_LESSONS[0].words).includes("你")) throw Error("Thiếu từ bài đầu");
   hsk1Progress.completed[HSK1_LESSONS[0].id]=true;ghiHSK1();
   if(!JSON.parse(localStorage.getItem(KHOA_HSK1)).completed["hsk1-01"]) throw Error("Không lưu tiến độ HSK 1");
@@ -95,6 +111,16 @@ vm.runInContext(`
   if(!flatten(document.getElementById("main")).includes("100/100")) throw Error("Không khôi phục phản hồi nghe đã lưu");
   if(CHU_DE_THUC_HANH.length!==10) throw Error("Sai số chủ đề");
   for(let i=0;i<10;i++){chuNoi=i;chuViet=i;veThucHanh("noi");veThucHanh("viet");}
+  chuNoi=0;trang="Nói";ve();
+  let speakingNodes=pageNodes(main);
+  const speakingSample=CHU_DE_THUC_HANH[0].mau;
+  const sampleButton=speakingNodes.find(x=>x.innerHTML==="🔊 Nghe bài nói mẫu");
+  const speechStart=speechCalls.length;
+  if(!sampleButton)throw Error("Thiếu nút nghe bài nói mẫu");
+  sampleButton.onclick();
+  if(speechCalls.length!==speechStart+1||speechCalls.at(-1).text!==speakingSample||
+    speechCalls.at(-1).lang!=="zh-CN")
+    throw Error("Nút nghe bài nói mẫu phải đọc đoạn mẫu tiếng Trung");
   ghiLichSu("Nói","0-a","Giới thiệu bản thân",8,"你好");
   ghiLichSu("Nói","0-b","Giới thiệu bản thân",7,"你好");
   ghiLichSu("Viết",0,"Giới thiệu bản thân",9,"大家好");

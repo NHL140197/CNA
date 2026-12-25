@@ -64,6 +64,8 @@ background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,li
 .lesson-list details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
 .lesson-list summary{cursor:pointer;font-weight:700}
 .lesson-list button{display:block;width:100%;text-align:left;margin-top:8px}
+.hsk1-lesson-label{display:block;font-weight:700;margin:12px 0 6px}
+.hsk1-lesson-picker{width:100%;min-height:52px;padding:10px 12px;font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:12px}
 button:disabled{opacity:.55;cursor:not-allowed}
 .example,.feedback,.quiz fieldset{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
 .feedback.good{background:var(--soft);border-color:var(--accent)}
@@ -1520,12 +1522,21 @@ function veKhoaHocHSK1(){
   dauMuc("Lộ trình HSK 1","15 bài theo giáo trình, bắt đầu từ chào hỏi và phát âm. Mỗi bài có từ vựng, điểm ngữ pháp và audio nguồn.");
   main.append(el("p","Đã đánh dấu hoàn thành "+done+"/"+HSK1_LESSONS.length+" bài.","feedback good"));
   if(!hsk1SaveOk)main.append(el("p","Không lưu được tiến độ HSK 1 trên trình duyệt này.","feedback"));
-  const nav=el("div","","lesson-list");
+  const picker=el("select","","hsk1-lesson-picker");
+  picker.setAttribute("aria-label","Chọn bài học HSK 1");
   HSK1_LESSONS.forEach((b,i)=>{
-    const label=(i+1)+". "+b.title+(hsk1Progress.completed[b.id]?" · ✓":"");
-    nav.append(nut(thoat(label),()=>{dungAmThanhHSK1();hsk1CourseIndex=i;ve();},i===hsk1CourseIndex?"primary":""));
+    const label=(i+1)+". "+b.title+(hsk1Progress.completed[b.id]?" · ✓ Đã học":"");
+    const option=el("option",thoat(label));option.value=String(i);
+    if(i===hsk1CourseIndex)option.selected=true;
+    picker.append(option);
   });
-  main.append(nav,el("section",
+  picker.value=String(hsk1CourseIndex);
+  picker.onchange=()=>{
+    const index=Number(picker.value);
+    if(!Number.isInteger(index)||index<0||index>=HSK1_LESSONS.length)return;
+    dungAmThanhHSK1();hsk1CourseIndex=index;ve();
+  };
+  main.append(el("label","Chọn bài muốn học","hsk1-lesson-label"),picker,el("section",
     "<h2>Bài "+(hsk1CourseIndex+1)+" · "+thoat(lesson.title)+"</h2>"+
     "<p>"+thoat(lesson.viTitle)+"</p>"+
     "<p class='muted'>Tham chiếu giáo trình: bài "+(hsk1CourseIndex+1)+", trang "+lesson.page+
@@ -1813,7 +1824,8 @@ function veThucHanh(loai){
     main.append(el("h3","Từ vựng nên dùng"));
     const words=el("div","","chips");
     b.tu.split(";").forEach(w=>{const [h,p,v]=w.split("|");words.append(el("span",thoat(h)+" · "+thoat(p)+" · "+thoat(v),"word-tip"));});
-    main.append(words,el("h3","Bài nói mẫu"),el("div",'<div class="han chinese">'+thoat(b.mau)+'</div><div class="pinyin">'+thoat(b.pinyin)+'</div>',"example"));
+    main.append(words,el("h3","Bài nói mẫu"),nut("🔊 Nghe bài nói mẫu",()=>docGiong(b.mau),"primary"),
+      el("div",'<div class="han chinese">'+thoat(b.mau)+'</div><div class="pinyin">'+thoat(b.pinyin)+'</div>',"example"));
     const clock=el("div","","feedback good");
     const time=el("strong","02:00");time.id="dong-ho-noi";
     clock.append(el("p","Đồng hồ 2 phút"),time);

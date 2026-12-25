@@ -593,12 +593,21 @@ function veKhoaHocHSK1(){
   dauMuc("Lộ trình HSK 1","15 bài theo giáo trình, bắt đầu từ chào hỏi và phát âm. Mỗi bài có từ vựng, điểm ngữ pháp và audio nguồn.");
   main.append(el("p","Đã đánh dấu hoàn thành "+done+"/"+HSK1_LESSONS.length+" bài.","feedback good"));
   if(!hsk1SaveOk)main.append(el("p","Không lưu được tiến độ HSK 1 trên trình duyệt này.","feedback"));
-  const nav=el("div","","lesson-list");
+  const picker=el("select","","hsk1-lesson-picker");
+  picker.setAttribute("aria-label","Chọn bài học HSK 1");
   HSK1_LESSONS.forEach((b,i)=>{
-    const label=(i+1)+". "+b.title+(hsk1Progress.completed[b.id]?" · ✓":"");
-    nav.append(nut(thoat(label),()=>{dungAmThanhHSK1();hsk1CourseIndex=i;ve();},i===hsk1CourseIndex?"primary":""));
+    const label=(i+1)+". "+b.title+(hsk1Progress.completed[b.id]?" · ✓ Đã học":"");
+    const option=el("option",thoat(label));option.value=String(i);
+    if(i===hsk1CourseIndex)option.selected=true;
+    picker.append(option);
   });
-  main.append(nav,el("section",
+  picker.value=String(hsk1CourseIndex);
+  picker.onchange=()=>{
+    const index=Number(picker.value);
+    if(!Number.isInteger(index)||index<0||index>=HSK1_LESSONS.length)return;
+    dungAmThanhHSK1();hsk1CourseIndex=index;ve();
+  };
+  main.append(el("label","Chọn bài muốn học","hsk1-lesson-label"),picker,el("section",
     "<h2>Bài "+(hsk1CourseIndex+1)+" · "+thoat(lesson.title)+"</h2>"+
     "<p>"+thoat(lesson.viTitle)+"</p>"+
     "<p class='muted'>Tham chiếu giáo trình: bài "+(hsk1CourseIndex+1)+", trang "+lesson.page+
