@@ -5,9 +5,28 @@ try {
   const saved = JSON.parse(localStorage.getItem(KHOA_HOC) || "{}");
   hoc = {...hoc, ...saved};
 } catch (_) {}
+const KHOA_HSK1 = "cna-hsk1-progress-v1";
+let hsk1Progress = {completed:{}}, hsk1SaveOk = true, hsk1CourseIndex = 0, hsk1AudioCurrent = null;
+try {
+  const saved = JSON.parse(localStorage.getItem(KHOA_HSK1) || "{}");
+  if (saved && saved.completed && typeof saved.completed === "object") hsk1Progress = {...hsk1Progress,...saved};
+} catch (_) {}
 function ghiHoc(){
   try { localStorage.setItem(KHOA_HOC, JSON.stringify(hoc)); }
   catch (_) { luuDuoc=false; }
+}
+function ghiHSK1(){
+  try { localStorage.setItem(KHOA_HSK1, JSON.stringify(hsk1Progress)); }
+  catch (_) { hsk1SaveOk=false; }
+}
+function dungAmThanhHSK1(){
+  if(!hsk1AudioCurrent)return;
+  hsk1AudioCurrent.pause();
+  try{hsk1AudioCurrent.currentTime=0;}catch(_){}
+  hsk1AudioCurrent=null;
+}
+function hsk1AudioUrl(folder,file){
+  return HSK1_AUDIO_BASE+"/"+folder+"/"+encodeURIComponent(file);
 }
 let baiDangHoc=0, baiDangDoc=0, baiDangNghe=0, cheDoThi=false, boCau=[], traLoi={}, ketQua=null;
 let hienDich=false, tuMo=-1, dongNghe=0, daGuiChep=false;
@@ -548,7 +567,105 @@ function veNenTang(){
     box.append(mark);
     main.append(box);
   });
-  main.append(nut("Bắt đầu học từ vựng HSK 1 →",()=>moTrang("Từ vựng"),"primary"));
+  main.append(
+    nut("Bắt đầu lộ trình 15 bài HSK 1 →",()=>{hsk1CourseIndex=0;moTrang("Lộ trình HSK 1");},"primary"),
+    nut("Mở thẻ từ vựng →",()=>moTrang("Từ vựng"))
+  );
+}
+function taoAudioHSK1(folder,file){
+  const audio=document.createElement("audio");
+  audio.controls=true;audio.preload="none";audio.src=hsk1AudioUrl(folder,file);
+  audio.onplay=()=>{
+    dungGiong();dungDocTuVung();
+    if(hsk1AudioCurrent&&hsk1AudioCurrent!==audio)hsk1AudioCurrent.pause();
+    hsk1AudioCurrent=audio;
+  };
+  audio.onended=()=>{if(hsk1AudioCurrent===audio)hsk1AudioCurrent=null;};
+  audio.onerror=()=>{
+    const status=document.getElementById("hsk1-audio-status");
+    if(status)status.textContent="Không tải được "+file+". Kiểm tra thư mục audio hoặc kết nối.";
+  };
+  return audio;
+}
+function veKhoaHocHSK1(){
+  const done=HSK1_LESSONS.filter(b=>hsk1Progress.completed[b.id]).length;
+  const lesson=HSK1_LESSONS[hsk1CourseIndex];
+  dauMuc("Lộ trình HSK 1","15 bài theo giáo trình, bắt đầu từ chào hỏi và phát âm. Mỗi bài có từ vựng, điểm ngữ pháp và audio nguồn.");
+  main.append(el("p","Đã đánh dấu hoàn thành "+done+"/"+HSK1_LESSONS.length+" bài.","feedback good"));
+  if(!hsk1SaveOk)main.append(el("p","Không lưu được tiến độ HSK 1 trên trình duyệt này.","feedback"));
+  const nav=el("div","","lesson-list");
+  HSK1_LESSONS.forEach((b,i)=>{
+    const label=(i+1)+". "+b.title+(hsk1Progress.completed[b.id]?" · ✓":"");
+    nav.append(nut(thoat(label),()=>{dungAmThanhHSK1();hsk1CourseIndex=i;ve();},i===hsk1CourseIndex?"primary":""));
+  });
+  main.append(nav,el("section",
+    "<h2>Bài "+(hsk1CourseIndex+1)+" · "+thoat(lesson.title)+"</h2>"+
+    "<p>"+thoat(lesson.viTitle)+"</p>"+
+    "<p class='muted'>Tham chiếu giáo trình: bài "+(hsk1CourseIndex+1)+", trang "+lesson.page+
+    ". Từ bổ sung và danh từ riêng được ghi nhãn riêng.</p>","example"));
+
+  main.append(el("h3","Từ vựng bài này"));
+  const words=el("div","","hsk1-vocab-grid");
+  lesson.words.forEach(han=>{
+    const word=HSK1_WORDS.find(x=>x.han===han);
+    if(!word)return;
+    const card=el("div","","hsk1-word");
+    card.append(
+      el("div",'<span class="han" lang="zh-CN">'+thoat(word.han)+'</span><span class="pinyin">'+thoat(word.py)+'</span>',"hsk1-word-heading"),
+      el("div",thoat(word.vi),"hsk1-word-meaning")
+    );
+    if(word.tier!=="core"){
+      const label=word.tier==="extra"?"Từ có dấu * trong giáo trình (ngoài danh sách HSK 1)":word.tier==="name"?"Tên riêng trong giáo trình":"Từ liên quan được liệt kê ở phần bổ sung";
+      card.append(el("small",label,"muted"));
+    }
+    card.append(nut("🔊 Nghe",()=>{dungAmThanhHSK1();docGiong(word.han);}));
+    words.append(card);
+  });
+  main.append(words,el("h3","Ngữ pháp và nội dung"));
+  const grammar=el("ul","","hsk1-grammar");
+  lesson.grammar.forEach(item=>grammar.append(el("li",thoat(item))));
+  main.append(grammar);
+
+  const intro=el("details","","hsk1-audio-section");
+  intro.append(el("summary","Phần mở đầu của giáo trình"));
+  const introRow=el("div","","hsk1-track");
+  introRow.append(el("strong","00 · Phần mở đầu"),taoAudioHSK1("textbook",HSK1_AUDIO_INTRO));
+  intro.append(introRow);main.append(intro);
+
+  const prefix=String(hsk1CourseIndex+1).padStart(2,"0");
+  const textbook=el("details","","hsk1-audio-section");
+  textbook.append(el("summary","Audio giáo trình · "+lesson.textbookTracks+" track"));
+  for(let i=1;i<=lesson.textbookTracks;i++){
+    const file=prefix+"-"+i+".mp3",row=el("div","","hsk1-track");
+    row.append(el("strong","Bài "+prefix+" · Track "+prefix+"-"+i),taoAudioHSK1("textbook",file));
+    textbook.append(row);
+  }
+  main.append(textbook);
+
+  const exercises=el("details","","hsk1-audio-section");
+  exercises.append(el("summary","Audio bài tập · "+lesson.exerciseTracks+" track"));
+  for(let i=1;i<=lesson.exerciseTracks;i++){
+    const file=prefix+"-"+i+".mp3",row=el("div","","hsk1-track");
+    row.append(el("strong","Bài tập "+prefix+" · Track "+prefix+"-"+i),taoAudioHSK1("exercises",file));
+    exercises.append(row);
+  }
+  main.append(exercises);
+  const status=el("p","Tên track giữ nguyên theo file nguồn; ứng dụng không suy đoán nội dung cụ thể của từng bản ghi.","muted");
+  status.id="hsk1-audio-status";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+  main.append(status);
+  main.append(nut(hsk1Progress.completed[lesson.id]?"✓ Bỏ đánh dấu hoàn thành":"Đánh dấu bài đã học",()=>{
+    dungAmThanhHSK1();hsk1Progress.completed[lesson.id]=!hsk1Progress.completed[lesson.id];ghiHSK1();ve();
+  },hsk1Progress.completed[lesson.id]?"primary":""));
+
+  if(hsk1CourseIndex===HSK1_LESSONS.length-1){
+    const mock=el("details","","hsk1-audio-section");
+    mock.append(el("summary","Đề thi thử HSK 1"));
+    const row=el("div","","hsk1-track");
+    row.append(el("strong","Track 16 · HSK 1"),taoAudioHSK1("exercises",HSK1_AUDIO_MOCK_EXAM));
+    mock.append(row);main.append(mock);
+  }
+  const lowOcr=HSK1_SOURCE_REVIEW.lowConfidenceOcrPages.map(p=>"trang "+p.page+": "+p.confidence+"/100").join(", ");
+  main.append(el("p","Nguồn: mục lục trang 8, 10, 12; bài 9 trang 76; bảng từ vựng và từ bổ sung trang 132–139. Điểm OCR thấp: "+thoat(lowOcr)+"; nội dung đã được đối chiếu trực tiếp với ảnh trang nguồn. Từ có dấu * được tách khỏi nhóm từ cốt lõi.","muted"));
 }
 if(Number.isInteger(hoc.cuoi) && hoc.cuoi>=0 && hoc.cuoi<NGU_PHAP.length && moDuoc(hoc.cuoi)){
   baiDangHoc=hoc.cuoi;

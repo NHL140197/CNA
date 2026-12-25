@@ -1,20 +1,17 @@
 # CNA · Học tiếng Trung
 
-Ứng dụng học tiếng Trung bằng tiếng Việt cho người mới bắt đầu, hướng đến HSK 1. Có 5 bài nền tảng về Pinyin, thanh điệu, ghép âm, chữ Hán và câu chào; nội dung HSK 2–3 hiện có được giữ làm phần mở rộng.
+Ứng dụng học tiếng Trung bằng tiếng Việt cho người mới bắt đầu, từ số 0 đến HSK 1. Có 5 bài nền tảng về Pinyin, thanh điệu, ghép âm, chữ Hán và câu chào; nội dung HSK 2–3 được giữ làm phần mở rộng.
 
 ## Chạy ứng dụng
 
-Mở `index.html` trong trình duyệt hoặc triển khai thư mục này như một website tĩnh. Tệp `index.html` đã chứa toàn bộ JavaScript cần để chạy.
+Mở `index.html` hoặc triển khai repository này như một website tĩnh. Tệp đã đóng gói JavaScript; các tệp âm thanh được tải từ `assets/hsk1-audio`.
 
-## Triển khai trên Vercel
+## Triển khai trên GitHub Pages
 
-1. Tạo một repository trên GitHub và tải nội dung thư mục này lên, để `index.html` nằm ở thư mục gốc.
-2. Trong Vercel, chọn thêm dự án, nhập repository và chọn kiểu dự án Other.
-3. Giữ thư mục gốc của repository làm thư mục dự án và triển khai.
-4. Mở đường dẫn HTTPS Vercel cấp trên điện thoại.
+Repository có sẵn `index.html` và thư mục `assets` ở gốc. Trong **Settings → Pages**, chọn **Deploy from a branch**, nhánh `main` và thư mục `/(root)`, rồi lưu. Sau khi Pages hoàn tất triển khai, mở URL được hiển thị tại trang cài đặt.
 
-## Sửa và tạo lại bản chia sẻ
+## Sửa và tạo lại bản phát hành
 
-Chỉnh các tệp HTML nguồn và `cna-*.js`. Chạy `node cna-smoke-test.cjs` để kiểm tra dữ liệu và các trang. Chạy `node build-share.cjs` rồi sao chép `CNA-web/index.html` thành `index.html` trước khi đưa bản cập nhật lên GitHub.
+Chỉnh `Lộ trình tiếng Trung CNA.html` và các tệp nguồn `cna-*.js`. Chạy `node cna-smoke-test.cjs` để kiểm tra ứng dụng, sau đó `node build-pwa.cjs` để tạo bản PWA. Để triển khai bản mới, sao chép nội dung bên trong `CNA-pwa` vào gốc repository, giữ nguyên thư mục `assets`.
 
-Tiến độ lưu cục bộ trong trình duyệt. Mục Lịch sử cho phép tải và khôi phục bản sao lưu JSON; dữ liệu không tự đồng bộ giữa thiết bị. Micro cần trình duyệt hỗ trợ và quyền truy cập.
+Chi tiết tính năng, nguồn học liệu và giới hạn OCR nằm trong `Lộ trình tiếng Trung CNA.md`. Tiến độ được lưu cục bộ trong trình duyệt; mục Lịch sử cho phép sao lưu/khôi phục JSON. Nhập giọng nói cần trình duyệt hỗ trợ và quyền micro.

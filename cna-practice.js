@@ -62,9 +62,10 @@ function ghiThucHanh(){
   catch (_) {luuDuoc=false;}
 }
 function ngayHoatDong(){return maNgay(new Date());}
-function ghiLichSu(loai,id,ten,diem=null,bai="",thangDiem=10){
+function ghiLichSu(loai,id,ten,diem=null,bai="",thangDiem=10,cachCham=null){
   const ngay=ngayHoatDong(), key=ngay+"|"+loai+"|"+id;
   const event={key,ngay,loai,ten,diem,thangDiem,bai,gio:new Date().toISOString()};
+  if(cachCham)event.cachCham=cachCham;
   const i=thucHanh.lichSu.findIndex(x=>x.key===key);
   if(i<0) thucHanh.lichSu.push(event); else thucHanh.lichSu[i]=event;
   ghiThucHanh();
@@ -111,28 +112,47 @@ function nhapGiong(input,status,save){
   r.onend=()=>{if(nhanGiong===r)nhanGiong=null;if(status.textContent.startsWith("Đang nghe"))status.textContent="Đã dừng micro.";};
   try{r.start();status.textContent="Đang nghe micro.";}catch(_){nhanGiong=null;status.textContent="Không mở được micro.";}
 }
-async function copyChua(bai,ten,status){
-  const prompt="Hãy chữa bài tiếng Trung của tôi về chủ đề «"+ten+"».\n"+
-    "1. Sửa lỗi từ vựng, ngữ pháp và diễn đạt, giữ đúng ý của tôi.\n"+
-    "2. Giải thích từng lỗi bằng tiếng Việt, kèm ví dụ khi cần.\n"+
-    "3. Viết lại tự nhiên, giữ từ vựng và ngữ pháp phù hợp người học mới đến HSK 1.\n"+
-    "Bài của tôi\n"+bai;
-  try {
-    if(!navigator.clipboard) throw Error("clipboard");
-    await navigator.clipboard.writeText(prompt);status.textContent="Đã copy yêu cầu và bài của bạn.";
-  } catch (_) {
-    const tmp=document.createElement("textarea");tmp.value=prompt;tmp.style.width="100%";tmp.rows=8;
-    status.replaceChildren(document.createTextNode("Hãy sao chép nội dung bên dưới."),tmp);
-    tmp.focus();tmp.select();
-    try{if(document.execCommand("copy")){status.textContent="Đã copy yêu cầu và bài của bạn.";}}catch(_){}
-  }
+function chamDiemThucHanh(bai,chuDe,noi){
+  const text=String(bai||"");
+  const soChuHan=(text.match(/[\u3400-\u4DBF\u4E00-\u9FFF]/g)||[]).length;
+  const mucTieu=(noi?[15,22,30]:[25,40,55])[Math.min(Math.max(chuDe.cap||1,1),3)-1];
+  const diemDoDai=soChuHan>=mucTieu*2?3:soChuHan>=mucTieu?2:soChuHan>=Math.ceil(mucTieu/2)?1:0;
+  const tuGoiY=chuDe.tu.split(";").map(item=>item.split("|")[0]).filter(Boolean);
+  const tuDaDung=tuGoiY.filter(word=>text.includes(word));
+  const diemTuVung=Math.min(3,tuDaDung.length);
+  const soDauCau=(text.match(/[。！？；.!?]/g)||[]).length;
+  const diemDauCau=soDauCau?1:0;
+  const tuNoi=["也","和","但是","因为","所以","然后","如果","或者","比","先","再","是","有","在","吗","呢"];
+  const cauTrucDaDung=tuNoi.filter(word=>text.includes(word));
+  const diemCauTruc=cauTrucDaDung.length?1:0;
+  const diemChuHan=soChuHan?2:0;
+  const tong=diemChuHan+diemDoDai+diemTuVung+diemDauCau+diemCauTruc;
+  return {tong,soChuHan,mucTieu,tuDaDung,soDauCau,cauTrucDaDung,
+    diemChuHan,diemDoDai,diemTuVung,diemDauCau,diemCauTruc};
+}
+function hienDiemThucHanh(panel,result,noi){
+  const details=[
+    ["Có chữ Hán",result.diemChuHan,2,result.soChuHan+" ký tự chữ Hán"],
+    ["Độ dài",result.diemDoDai,3,"Mục tiêu luyện tập: "+result.mucTieu+" ký tự"],
+    ["Từ vựng gợi ý",result.diemTuVung,3,result.tuDaDung.length?result.tuDaDung.join("、"):"Chưa thấy từ gợi ý"],
+    ["Dấu câu",result.diemDauCau,1,result.soDauCau?"Đã dùng dấu câu":"Nên ngắt câu bằng dấu câu"],
+    ["Từ nối / cấu trúc cơ bản",result.diemCauTruc,1,result.cauTrucDaDung.length?result.cauTrucDaDung.join("、"):"Chưa thấy cấu trúc mẫu"]
+  ];
+  panel.replaceChildren();
+  panel.append(el("strong","Điểm luyện tập: "+result.tong+"/10"));
+  const list=el("ul","");
+  details.forEach(([label,score,max,detail])=>list.append(el("li",label+": "+score+"/"+max+" · "+thoat(detail))));
+  panel.append(list,el("p",noi
+    ?"Điểm chỉ dựa trên văn bản đã nhập/nhận diện; ứng dụng không chấm phát âm, thanh điệu hay độ trôi chảy."
+    :"Điểm chỉ dựa trên đặc điểm văn bản; ứng dụng chưa xác minh nghĩa, độ đúng ngữ pháp hoặc chất lượng diễn đạt."));
+  panel.setAttribute("aria-label","Kết quả chấm điểm luyện tập");
 }
 function xuatBanSao(status){
   const progress=JSON.parse(JSON.stringify(luu));
   if(dongHocId!==null&&hocNgay===maNgay(new Date()))
     progress.thoiLuong[hocNgay]=(progress.thoiLuong[hocNgay]||0)+Math.floor((Date.now()-hocBatDau)/1000);
   const backup={format:"cna-local-backup",version:1,exportedAt:new Date().toISOString(),
-    progress,learning:hoc,practice:thucHanh};
+    progress,learning:hoc,practice:thucHanh,hsk1Course:hsk1Progress};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),link=document.createElement("a");
   link.href=url;link.download="cna-backup-"+maNgay(new Date())+".json";
@@ -153,7 +173,9 @@ function nhapBanSao(file,status){
       laDoiTuong(data.learning)&&laDoiTuong(data.learning.ketQua)&&
       laDoiTuong(data.practice)&&laDoiTuong(data.practice.nhap)&&
       laDoiTuong(data.practice.nhap.noi)&&laDoiTuong(data.practice.nhap.viet)&&
-      Array.isArray(data.practice.lichSu);
+      Array.isArray(data.practice.lichSu)&&
+      (data.hsk1Course===undefined||
+        laDoiTuong(data.hsk1Course)&&laDoiTuong(data.hsk1Course.completed));
     if(!valid){status.textContent="Cấu trúc hoặc phiên bản file sao lưu không được hỗ trợ.";return;}
     if(!confirm("Khôi phục sẽ thay thế tiến độ, bản nháp và lịch sử hiện tại trên trình duyệt này. Bạn đã sao lưu dữ liệu hiện tại chưa?"))return;
     const entries=[
@@ -161,6 +183,7 @@ function nhapBanSao(file,status){
       [KHOA_HOC,JSON.stringify(data.learning)],
       [KHOA_THUC_HANH,JSON.stringify(data.practice)]
     ];
+    if(data.hsk1Course!==undefined)entries.push([KHOA_HSK1,JSON.stringify(data.hsk1Course)]);
     const previous=entries.map(([key])=>[key,localStorage.getItem(key)]);
     try{
       entries.forEach(([key,value])=>localStorage.setItem(key,value));
@@ -202,27 +225,42 @@ function veThucHanh(loai){
   const drafts=thucHanh.nhap[loai];
   const input=el("textarea","");input.rows=8;input.placeholder=noi?"Gõ hoặc dùng micro để nhập bài nói tiếng Trung…":"Viết bài tiếng Trung của bạn…";
   input.setAttribute("aria-label",noi?"Bài nói của tôi":"Bài viết của tôi");input.value=drafts[idx]?.bai||"";
-  const save=()=>{drafts[idx]={...(drafts[idx]||{}),bai:input.value};ghiThucHanh();};
+  const result=el("div","","feedback");result.setAttribute("role","status");
+  const save=()=>{
+    const current=drafts[idx]||{};
+    const changed=current.bai!==input.value;
+    drafts[idx]={...current,bai:input.value};
+    if(changed&&current.cachCham==="rubric-v1"){
+      delete drafts[idx].diem;delete drafts[idx].cachCham;
+      result.textContent="Bài đã thay đổi. Hãy chấm lại để cập nhật điểm.";
+    }
+    ghiThucHanh();
+  };
   input.oninput=save;
   main.append(el("h3",noi?"Bài nói của tôi":"Bài viết của tôi"),input);
   if(noi){
     const micStatus=el("p","Nhập giọng nói cần quyền micro và trình duyệt hỗ trợ.","muted");
     main.append(nut("Bật / tắt nhập giọng nói",()=>nhapGiong(input,micStatus,save)),micStatus);
   }
-  const score=el("select","");score.setAttribute("aria-label","Điểm tự đánh giá");
-  for(let i=-1;i<=10;i++){const o=el("option",i<0?"Chưa tự chấm":i+"/10");o.value=String(i);score.append(o);}
-  score.value=String(drafts[idx]?.diem??-1);
-  score.onchange=()=>{drafts[idx]={...(drafts[idx]||{}),bai:input.value,diem:Number(score.value)};ghiThucHanh();};
-  main.append(el("p","Điểm tự đánh giá (tùy chọn)"),score);
+  main.append(el("p",noi
+    ?"Chấm theo chữ Hán, độ dài, từ gợi ý, dấu câu và từ nối. Đây không phải điểm phát âm."
+    :"Chấm theo chữ Hán, độ dài, từ gợi ý, dấu câu và từ nối. Đây là điểm luyện tập tham khảo."));
+  if(drafts[idx]?.cachCham==="rubric-v1"&&Number.isFinite(drafts[idx]?.diem))
+    hienDiemThucHanh(result,chamDiemThucHanh(input.value,b,noi),noi);
+  main.append(result);
   const status=el("div","","feedback");status.setAttribute("role","status");
   const actions=el("div","","chips");
-  actions.append(nut("Copy nhờ ChatGPT chữa",()=>{
-    if(!input.value.trim()){status.textContent="Hãy nhập bài trước khi copy.";return;}
-    copyChua(input.value,b.ten,status);
+  actions.append(nut("Chấm điểm",()=>{
+    if(!input.value.trim()){status.textContent="Hãy nhập bài trước khi chấm.";return;}
+    const grade=chamDiemThucHanh(input.value,b,noi);
+    drafts[idx]={...(drafts[idx]||{}),bai:input.value,diem:grade.tong,cachCham:"rubric-v1"};
+    ghiThucHanh();hienDiemThucHanh(result,grade,noi);status.textContent="Đã chấm bài theo tiêu chí luyện tập.";
   },"primary"),nut("Lưu vào lịch sử",()=>{
     if(!input.value.trim()){status.textContent="Hãy nhập bài trước khi lưu.";return;}
-    save();const val=Number(score.value);
-    ghiLichSu(noi?"Nói":"Viết",idx+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),b.ten,val<0?null:val,input.value);
+    save();
+    const graded=drafts[idx]?.cachCham==="rubric-v1"&&drafts[idx]?.bai===input.value;
+    ghiLichSu(noi?"Nói":"Viết",idx+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),b.ten,
+      graded?drafts[idx].diem:null,input.value,10,graded?"rubric-v1":null);
     status.textContent="Đã lưu bài vào lịch sử.";
   }));
   main.append(actions,status);
@@ -251,7 +289,9 @@ function veLichSu(){
     main.append(el("h2",thoat(date)));
     events.forEach(e=>{
       const box=el("div","","example");
-      box.append(el("strong",thoat(e.loai+" · "+e.ten)),el("p",e.diem===null?"Chưa tự chấm":("Điểm "+e.diem+"/"+e.thangDiem),"muted"));
+      const scoreText=e.diem===null?"Chưa tự chấm":e.cachCham==="rubric-v1"
+        ?"Điểm luyện tập theo văn bản "+e.diem+"/"+e.thangDiem:"Điểm "+e.diem+"/"+e.thangDiem;
+      box.append(el("strong",thoat(e.loai+" · "+e.ten)),el("p",scoreText,"muted"));
       if(e.bai)box.append(el("p",thoat(e.bai).replace(/\n/g,"<br>")));
       main.append(box);
     });

@@ -293,6 +293,17 @@ textarea{border-color:#b59cff;background:rgba(255,255,255,.96)}
 .vocab-audio-controls button{min-height:52px;padding:9px;font-size:.95rem}
 .vocab-audio-status{min-height:2.8em;padding:9px 12px;border-radius:10px;background:#f0eaff;color:#3d1c78;font-size:.9rem}
 .vocab-audio-status[data-active="true"]{background:#fff0a8;color:#5427a8;font-weight:700}
+.hsk1-vocab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.hsk1-word{display:grid;gap:6px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.hsk1-word-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.hsk1-word-heading .han{font-size:1.65rem;font-weight:800}
+.hsk1-word-meaning{min-height:2.7em}
+.hsk1-word button{min-height:44px}
+.hsk1-audio-section{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.78)}
+.hsk1-audio-section summary{cursor:pointer;font-weight:700;padding:8px}
+.hsk1-track{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.hsk1-track audio{display:block;width:100%;min-width:0}
+.hsk1-grammar{line-height:1.7}
 @media(max-width:380px){.row{grid-template-columns:1fr}.study-clock strong{width:100%}}
 @media(max-width:420px){.vocab-audio-controls button{min-height:54px;font-size:.9rem}}
 @media (max-width:600px){
@@ -433,13 +444,13 @@ function nhomHomNay(){
   return {so:i+1, batDau:i*10, tu:TU.slice(i*10, i*10+10)};
 }
 
-const MENU = ["Trang chủ","Nền tảng","Từ vựng","Ngữ pháp","Nghe","Nói","Đọc","Viết","Ôn tập","Lịch sử"];
+const MENU = ["Trang chủ","Nền tảng","Lộ trình HSK 1","Từ vựng","Ngữ pháp","Nghe","Nói","Đọc","Viết","Ôn tập","Lịch sử"];
 let trang = "Trang chủ", viTri = 0, lat = false;
 const main = document.getElementById("main");
 const nut = (nhan, fn, lop) => { const b=document.createElement("button"); b.type="button"; b.innerHTML=nhan; if(lop)b.className=lop; b.onclick=fn; return b; };
 const el = (tag, html, lop) => { const e=document.createElement(tag); e.innerHTML=html; if(lop)e.className=lop; return e; };
 
-function moTrang(t){ dungDocTuVung(); dungGiong(); dungHoatDongMoi(); trang=t; lat=false; ve(); }
+function moTrang(t){ dungDocTuVung(); dungGiong(); dungHoatDongMoi(); dungAmThanhHSK1(); trang=t; lat=false; ve(); }
 
 function ve(){
   const nav = document.getElementById("nav");
@@ -447,6 +458,7 @@ function ve(){
   main.replaceChildren();
   if (trang==="Trang chủ") veTrangChu();
   else if (trang==="Nền tảng") veNenTang();
+  else if (trang==="Lộ trình HSK 1") veKhoaHocHSK1();
   else if (trang==="Từ vựng") veTuVung();
   else if (trang==="Ngữ pháp") veNguPhap();
   else if (trang==="Đọc") veDoc();
@@ -463,10 +475,12 @@ function veTrangChu(){
   const soXong = dau.filter(Boolean).length;
   const daThuoc = TU.filter(t => luu.thuoc[t.han]).length;
   const nenTangDaHoc=BAI_NEN_TANG.filter((_,i)=>hoc.nenTang?.[i]).length;
+  const hsk1DaHoc=HSK1_LESSONS.filter(b=>hsk1Progress.completed[b.id]).length;
   main.append(el("div",
     '<div class="stat"><b>'+chuoiNgay()+'</b>ngày học liên tiếp</div>'+
     '<div class="stat"><b>'+daThuoc+'/'+TU.length+'</b>từ đã thuộc</div>'+
-    '<div class="stat"><b>'+nenTangDaHoc+'/'+BAI_NEN_TANG.length+'</b>bài nền tảng</div>',"stats"));
+    '<div class="stat"><b>'+nenTangDaHoc+'/'+BAI_NEN_TANG.length+'</b>bài nền tảng</div>'+
+    '<div class="stat"><b>'+hsk1DaHoc+'/'+HSK1_LESSONS.length+'</b>bài HSK 1</div>',"stats"));
   if (!luuDuoc) main.append(el("p","Trình duyệt đang chặn lưu dữ liệu, tiến độ sẽ mất khi đóng trang."));
   const clock=el("div","","example study-clock");
   const time=el("strong","");
@@ -481,6 +495,7 @@ function veTrangChu(){
   main.append(el("section",
     '<h2>Bắt đầu từ số 0</h2><p>Học Pinyin, thanh điệu, cách ghép âm và nét chữ trước khi vào lộ trình HSK 1.</p><p class="foundation-progress">Đã học '+nenTangDaHoc+'/'+BAI_NEN_TANG.length+' bài nền tảng</p>',
     "example foundation"),nut("Mở bài nền tảng →",()=>moTrang("Nền tảng"),"primary"));
+  main.append(nut("Tiếp tục lộ trình 15 bài HSK 1 →",()=>moTrang("Lộ trình HSK 1")));
   main.append(el("h2","Kế hoạch 60 phút hôm nay"), el("p",new Date().toLocaleDateString("vi-VN",{weekday:"long",day:"numeric",month:"numeric",year:"numeric"}),"muted"));
   const viec = [
     ["Học nền tảng hoặc 10 từ mới (20 phút)",nenTangDaHoc<BAI_NEN_TANG.length?"Ưu tiên học bài nền tảng tiếp theo trước khi học từ mới.":"Vào Từ vựng, lật thẻ nhóm "+nhom.so+": <span class='han'>"+nhom.tu.map(t=>t.han).join("、")+"</span>"],
@@ -538,11 +553,12 @@ function veTuVung(){
 }
 /* Qua ngày mới mà trang vẫn mở thì vẽ lại */
 document.addEventListener("visibilitychange", () => {
-  if(document.hidden){dungDocTuVung();tamDungDongHoHoc();}
+  if(document.hidden){dungDocTuVung();tamDungDongHoHoc();dungAmThanhHSK1();}
   else ve();
 });
 </script>
 <script src="cna-data.js"></script>
+<script src="cna-hsk1-course.js"></script>
 <script src="cna-app.js"></script>
 <script src="cna-practice.js"></script>
 <script>ve();</script>
