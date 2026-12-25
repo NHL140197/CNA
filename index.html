@@ -452,7 +452,13 @@ const main = document.getElementById("main");
 const nut = (nhan, fn, lop) => { const b=document.createElement("button"); b.type="button"; b.innerHTML=nhan; if(lop)b.className=lop; b.onclick=fn; return b; };
 const el = (tag, html, lop) => { const e=document.createElement(tag); e.innerHTML=html; if(lop)e.className=lop; return e; };
 
-function moTrang(t){ dungDocTuVung(); dungGiong(); dungHoatDongMoi(); dungAmThanhHSK1(); trang=t; lat=false; ve(); }
+function moTrang(t){
+  if(typeof capNhatViTriHoc==="function")capNhatViTriHoc();
+  dungDocTuVung(); dungGiong(); dungHoatDongMoi(); dungAmThanhHSK1();
+  trang=t; lat=false;
+  if(typeof chuyenTrangHoc==="function")chuyenTrangHoc();
+  ve();
+}
 
 function ve(){
   const nav = document.getElementById("nav");
@@ -470,9 +476,11 @@ function ve(){
   else if (trang==="Viết") veThucHanh("viet");
   else if (trang==="Lịch sử") veLichSu();
   else main.append(el("div","<h2>"+trang+"</h2><p>Sắp có</p>","soon"));
+  if(typeof capNhatViTriHoc==="function")capNhatViTriHoc();
 }
 
 function veTrangChu(){
+  if(typeof veLoiNhacTiepTuc==="function")veLoiNhacTiepTuc();
   const k = maNgay(new Date()), nhom = nhomHomNay(), dau = luu.ngay[k]||[];
   const soXong = dau.filter(Boolean).length;
   const daThuoc = TU.filter(t => luu.thuoc[t.han]).length;
@@ -1129,8 +1137,14 @@ function taoCau(i,thi=false){
   out.push({type:"dat",cau:"Đặt một câu dùng cấu trúc «"+NGU_PHAP[i].ct+"». Có thể dùng câu mẫu bên dưới để đối chiếu.",correct:ds[4].han,why:ds[4].py+" — "+ds[4].vi});
   return out;
 }
-function batDauBai(thi=false){
-  cheDoThi=thi; boCau=taoCau(baiDangHoc,thi); traLoi={}; ketQua=null;
+function maNhapNguPhap(){return "grammar-"+baiDangHoc+"-"+(cheDoThi?"test":"practice");}
+function batDauBai(thi=false,khoiPhuc=true){
+  cheDoThi=thi; boCau=taoCau(baiDangHoc,thi);
+  traLoi=khoiPhuc?{...(typeof docBanNhap==="function"?docBanNhap(maNhapNguPhap()):{})}:{};
+  ketQua=null;
+}
+function luuNhapNguPhap(){
+  if(typeof ghiBanNhap==="function")ghiBanNhap(maNhapNguPhap(),{...traLoi});
 }
 function veBaiTap(){
   const form=el("form","","quiz");
@@ -1139,21 +1153,28 @@ function veBaiTap(){
     if(q.type==="chon"){
       q.opts.forEach((o,j)=>{
         const l=el("label",'<input type="radio" name="q'+i+'" value="'+j+'" '+(traLoi[i]===o?"checked":"")+'> <span>'+thoat(o)+'</span>',"option");
-        l.querySelector("input").onchange=()=>traLoi[i]=o; box.append(l);
+        l.querySelector("input").onchange=()=>{traLoi[i]=o;luuNhapNguPhap();}; box.append(l);
       });
     } else {
       if(q.type==="sap"){
         const chosen=el("div",thoat(traLoi[i]||"Chạm các mảnh theo thứ tự."),"order-answer");
         const chips=el("div","","chips");
         const used=[];
-        const refresh=()=>{traLoi[i]=used.map(n=>q.pieces[n]).join("");chosen.textContent=traLoi[i]||"Chạm các mảnh theo thứ tự."; [...chips.children].forEach((b,n)=>b.disabled=used.includes(n));};
+        let remaining=traLoi[i]||"";
+        while(remaining){
+          const n=q.pieces.findIndex((p,j)=>!used.includes(j)&&remaining.startsWith(p));
+          if(n<0)break;
+          used.push(n);remaining=remaining.slice(q.pieces[n].length);
+        }
+        const refresh=()=>{traLoi[i]=used.map(n=>q.pieces[n]).join("");chosen.textContent=traLoi[i]||"Chạm các mảnh theo thứ tự."; [...chips.children].forEach((b,n)=>b.disabled=used.includes(n));luuNhapNguPhap();};
         q.pieces.forEach((p,n)=>chips.append(nut(p,()=>{used.push(n);refresh();})));
         box.append(chosen,chips,nut("Làm lại",()=>{used.length=0;refresh();}));
+        [...chips.children].forEach((b,n)=>b.disabled=used.includes(n));
       } else {
         const input=el("textarea",""); input.rows=2; input.value=traLoi[i]||"";
         input.setAttribute("aria-label","Trả lời câu "+(i+1));
         input.placeholder=q.type==="dat"?"Viết câu tiếng Trung…":"Nhập đáp án…";
-        input.oninput=()=>traLoi[i]=input.value; box.append(input);
+        input.oninput=()=>{traLoi[i]=input.value;luuNhapNguPhap();}; box.append(input);
       }
     }
     if(ketQua){
@@ -1176,9 +1197,10 @@ function veBaiTap(){
     form.append(box);
   });
   const submit=nut(ketQua?"Làm lại":"Chấm điểm",()=>{
-    if(ketQua){batDauBai(cheDoThi);ve();return;}
+    if(ketQua){if(typeof xoaBanNhap==="function")xoaBanNhap(maNhapNguPhap());batDauBai(cheDoThi,false);ve();return;}
     if(boCau.some((_,i)=>!String(traLoi[i]||"").trim())){alert("Hãy trả lời đủ các câu trước khi chấm.");return;}
     ketQua=boCau.map((q,i)=>chuan(traLoi[i])===chuan(q.correct));
+    if(typeof xoaBanNhap==="function")xoaBanNhap(maNhapNguPhap());
     luuDiem(); ve();
   },"primary");
   form.onsubmit=e=>e.preventDefault();
@@ -1394,21 +1416,23 @@ function veDoc(){
   const form=el("form","","quiz");
   const key="r"+baiDangDoc;
   const ans=hoc.doc[key]||{};
+  const draftKey="reading-"+baiDangDoc;
+  let pending={...(ans.answers||{}),...(typeof docBanNhap==="function"?docBanNhap(draftKey):{})};
   CAU_HOI_DOC[baiDangDoc].split("\n").forEach((line,i)=>{
     const [question,correct,...wrong]=line.split("|");
     const box=el("fieldset","<legend>"+(i+1)+". "+thoat(question)+"</legend>");
     const opts=[correct,...wrong];const shift=(i+1)%opts.length;
     const order=opts.slice(shift).concat(opts.slice(0,shift));
     order.forEach(v=>{
-      const l=el("label",'<input type="radio" name="r'+i+'" '+(ans.answers?.[i]===v?"checked":"")+'> <span>'+thoat(v)+'</span>',"option");
-      l.querySelector("input").onchange=()=>{pending[i]=v;};box.append(l);
+      const l=el("label",'<input type="radio" name="r'+i+'" '+(pending[i]===v?"checked":"")+'> <span>'+thoat(v)+'</span>',"option");
+      l.querySelector("input").onchange=()=>{pending[i]=v;if(typeof ghiBanNhap==="function")ghiBanNhap(draftKey,{...pending});};box.append(l);
     });
     if(ans.answers) box.append(el("p",(ans.answers[i]===correct?"✓ Đúng. ":"Chưa đúng. ")+"Đáp án: "+thoat(correct)+". Trong bài: "+thoat(ds[i].han)+" — "+thoat(ds[i].vi),"feedback"));
     form.append(box);
   });
-  let pending={...(ans.answers||{})};
   form.onsubmit=e=>{e.preventDefault();if(ds.some((_,i)=>!pending[i]))return alert("Hãy trả lời đủ 5 câu.");
     hoc.doc[key]={answers:pending,score:CAU_HOI_DOC[baiDangDoc].split("\n").filter((line,i)=>pending[i]===line.split("|")[1]).length};
+    if(typeof xoaBanNhap==="function")xoaBanNhap(draftKey);
     ghiLichSu("Đọc",baiDangDoc+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),b.ten,hoc.doc[key].score,"",5);ghiHoc();ve();};
   if(ans.answers) main.append(el("p","Điểm lần gần nhất "+ans.score+"/5","feedback good"));
   const submit=el("button","Chấm đọc hiểu","primary");submit.type="submit";form.append(submit);main.append(form);
@@ -1428,7 +1452,10 @@ function veNghe(){
   if(!("speechSynthesis" in window)) main.append(el("p","Trình duyệt không hỗ trợ giọng đọc. Hãy mở bằng trình duyệt có Speech Synthesis.","feedback"));
   const form=el("form","","quiz");
   const input=el("textarea","");input.rows=3;input.placeholder="Nhập câu bạn nghe được…";input.setAttribute("aria-label","Câu chép chính tả");
-  if(hoc.nghe[key]) input.value=hoc.nghe[key].answer||"";
+  const draftKey="listening-"+key;
+  const draft=typeof docBanNhap==="function"?docBanNhap(draftKey):undefined;
+  input.value=draft?.text??hoc.nghe[key]?.answer??"";
+  input.oninput=()=>{if(typeof ghiBanNhap==="function")ghiBanNhap(draftKey,{text:input.value});};
   form.append(input);
   const submit=el("button","Chấm chính tả","primary");submit.type="submit";form.append(submit);
   form.onsubmit=e=>{
@@ -1443,6 +1470,7 @@ function veNghe(){
     }
     const errors=row[want.length];
     hoc.nghe[key]={answer:input.value,errors,score:Math.max(0,Math.round(100*(1-errors/Math.max(want.length,got.length))))};
+    if(typeof xoaBanNhap==="function")xoaBanNhap(draftKey);
     ghiLichSu("Nghe",key+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),b.ten+" · Câu "+(dongNghe+1),hoc.nghe[key].score,"",100);
     ghiHoc();daGuiChep=true;ve();
   };
@@ -1504,12 +1532,31 @@ function veNenTang(){
 function taoAudioHSK1(folder,file){
   const audio=document.createElement("audio");
   audio.controls=true;audio.preload="none";audio.src=hsk1AudioUrl(folder,file);
+  const resumeKey=folder+"/"+file;
+  let lastSaved=-1;
+  if(audio.dataset)audio.dataset.resumeKey=resumeKey;
+  audio.onloadedmetadata=()=>{
+    const seconds=typeof docViTriAmThanh==="function"?docViTriAmThanh(resumeKey):0;
+    if(seconds>0 && seconds<audio.duration)try{audio.currentTime=seconds;}catch(_){}
+  };
+  const saveTime=force=>{
+    const seconds=Math.floor(audio.currentTime||0);
+    if(typeof ghiViTriAmThanh==="function" && (force||Math.abs(seconds-lastSaved)>=5)){
+      lastSaved=seconds;ghiViTriAmThanh(resumeKey,seconds);
+    }
+  };
+  audio.ontimeupdate=()=>saveTime(false);
+  audio.onpause=()=>saveTime(true);
   audio.onplay=()=>{
     dungGiong();dungDocTuVung();
     if(hsk1AudioCurrent&&hsk1AudioCurrent!==audio)hsk1AudioCurrent.pause();
     hsk1AudioCurrent=audio;
+    if(typeof batDauAmThanhTiepTuc==="function")batDauAmThanhTiepTuc(resumeKey);
   };
-  audio.onended=()=>{if(hsk1AudioCurrent===audio)hsk1AudioCurrent=null;};
+  audio.onended=()=>{
+    if(typeof ghiViTriAmThanh==="function")ghiViTriAmThanh(resumeKey,0);
+    if(hsk1AudioCurrent===audio)hsk1AudioCurrent=null;
+  };
   audio.onerror=()=>{
     const status=document.getElementById("hsk1-audio-status");
     if(status)status.textContent="Không tải được "+file+". Kiểm tra thư mục audio hoặc kết nối.";
@@ -1765,7 +1812,8 @@ function xuatBanSao(status){
   if(dongHocId!==null&&hocNgay===maNgay(new Date()))
     progress.thoiLuong[hocNgay]=(progress.thoiLuong[hocNgay]||0)+Math.floor((Date.now()-hocBatDau)/1000);
   const backup={format:"cna-local-backup",version:1,exportedAt:new Date().toISOString(),
-    progress,learning:hoc,practice:thucHanh,hsk1Course:hsk1Progress};
+    progress,learning:hoc,practice:thucHanh,hsk1Course:hsk1Progress,
+    resume:typeof tiepTucHocData!=="undefined"?tiepTucHocData:undefined};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),link=document.createElement("a");
   link.href=url;link.download="cna-backup-"+maNgay(new Date())+".json";
@@ -1788,7 +1836,8 @@ function nhapBanSao(file,status){
       laDoiTuong(data.practice.nhap.noi)&&laDoiTuong(data.practice.nhap.viet)&&
       Array.isArray(data.practice.lichSu)&&
       (data.hsk1Course===undefined||
-        laDoiTuong(data.hsk1Course)&&laDoiTuong(data.hsk1Course.completed));
+        laDoiTuong(data.hsk1Course)&&laDoiTuong(data.hsk1Course.completed))&&
+      (data.resume===undefined||laDoiTuong(data.resume)&&laDoiTuong(data.resume.banNhap));
     if(!valid){status.textContent="Cấu trúc hoặc phiên bản file sao lưu không được hỗ trợ.";return;}
     if(!confirm("Khôi phục sẽ thay thế tiến độ, bản nháp và lịch sử hiện tại trên trình duyệt này. Bạn đã sao lưu dữ liệu hiện tại chưa?"))return;
     const entries=[
@@ -1797,6 +1846,8 @@ function nhapBanSao(file,status){
       [KHOA_THUC_HANH,JSON.stringify(data.practice)]
     ];
     if(data.hsk1Course!==undefined)entries.push([KHOA_HSK1,JSON.stringify(data.hsk1Course)]);
+    if(data.resume!==undefined&&typeof KHOA_TIEP_TUC!=="undefined")
+      entries.push([KHOA_TIEP_TUC,JSON.stringify(data.resume)]);
     const previous=entries.map(([key])=>[key,localStorage.getItem(key)]);
     try{
       entries.forEach(([key,value])=>localStorage.setItem(key,value));
@@ -1910,6 +1961,120 @@ function veLichSu(){
       main.append(box);
     });
   });
+}
+
+</script>
+<script>
+// Lưu vị trí và bản nháp riêng, tương thích với tiến độ đã có.
+const KHOA_TIEP_TUC="cna-tiep-tuc-v1";
+const CAC_TRANG_HOC=["Nền tảng","Lộ trình HSK 1","Từ vựng","Ngữ pháp","Nghe","Nói","Đọc","Viết","Ôn tập"];
+let tiepTucHocData={viTri:null,banNhap:{}};
+try {
+  const saved=JSON.parse(localStorage.getItem(KHOA_TIEP_TUC)||"null");
+  if(saved && typeof saved==="object") tiepTucHocData={...tiepTucHocData,...saved};
+} catch (_) {}
+let dangKhoiPhucViTri=false,cuonHen=null;
+function ghiTiepTuc(){
+  try{localStorage.setItem(KHOA_TIEP_TUC,JSON.stringify(tiepTucHocData));}
+  catch(_){luuDuoc=false;}
+}
+function docBanNhap(key){return tiepTucHocData.banNhap?.[key];}
+function ghiBanNhap(key,value){
+  tiepTucHocData.banNhap=tiepTucHocData.banNhap||{};
+  tiepTucHocData.banNhap[key]=value;ghiTiepTuc();
+}
+function xoaBanNhap(key){
+  if(tiepTucHocData.banNhap) delete tiepTucHocData.banNhap[key];
+  ghiTiepTuc();
+}
+function docViTriAmThanh(key){return Number(tiepTucHocData.amThanh?.[key])||0;}
+function batDauAmThanhTiepTuc(key){
+  tiepTucHocData.amThanhGanNhat=key;
+  ghiTiepTuc();capNhatViTriHoc();
+}
+function ghiViTriAmThanh(key,seconds){
+  if(!Number.isFinite(seconds)||seconds<0)return;
+  tiepTucHocData.amThanh=tiepTucHocData.amThanh||{};
+  tiepTucHocData.amThanh[key]=Math.floor(seconds);
+  ghiTiepTuc();
+}
+function viTriHienTai(){
+  return {trang,viTri,baiDangHoc,baiDangDoc,baiDangNghe,dongNghe,
+    chuNoi,chuViet,hsk1CourseIndex,cheDoThi,
+    scroll:Math.max(0,Math.round(typeof window.scrollY==="number"?window.scrollY:0)),
+    updatedAt:new Date().toISOString()};
+}
+function capNhatViTriHoc(){
+  if(dangKhoiPhucViTri || !CAC_TRANG_HOC.includes(trang))return;
+  tiepTucHocData.viTri=viTriHienTai();ghiTiepTuc();
+}
+function tenViTriHoc(p){
+  if(!p || !CAC_TRANG_HOC.includes(p.trang))return "";
+  const index=Number.isInteger;
+  if(p.trang==="Lộ trình HSK 1" && index(p.hsk1CourseIndex) && HSK1_LESSONS[p.hsk1CourseIndex])
+    return p.trang+" · Bài "+(p.hsk1CourseIndex+1)+" · "+HSK1_LESSONS[p.hsk1CourseIndex].title;
+  if(p.trang==="Từ vựng" && index(p.viTri) && TU[p.viTri])
+    return p.trang+" · Thẻ "+(p.viTri+1)+" · "+TU[p.viTri].han;
+  if(p.trang==="Ngữ pháp" && index(p.baiDangHoc) && NGU_PHAP[p.baiDangHoc])
+    return p.trang+" · "+NGU_PHAP[p.baiDangHoc].ten;
+  if(p.trang==="Đọc" && index(p.baiDangDoc) && BAI_DOC[p.baiDangDoc])
+    return p.trang+" · "+BAI_DOC[p.baiDangDoc].ten;
+  if(p.trang==="Nghe" && index(p.baiDangNghe) && BAI_DOC[p.baiDangNghe])
+    return p.trang+" · "+BAI_DOC[p.baiDangNghe].ten+" · Câu "+((p.dongNghe||0)+1);
+  if((p.trang==="Nói" || p.trang==="Viết") && index(p.trang==="Nói"?p.chuNoi:p.chuViet)){
+    const b=CHU_DE_THUC_HANH[p.trang==="Nói"?p.chuNoi:p.chuViet];
+    if(b)return p.trang+" · "+b.ten;
+  }
+  return p.trang;
+}
+function cuonDenViTri(y){
+  if(typeof window.scrollTo==="function")window.scrollTo(0,Math.max(0,y||0));
+}
+function tiepTucViTriHoc(){
+  const p=tiepTucHocData.viTri;
+  if(!p || !CAC_TRANG_HOC.includes(p.trang))return;
+  const hopLe=(n,len)=>Number.isInteger(n)&&n>=0&&n<len;
+  if(hopLe(p.viTri,TU.length))viTri=p.viTri;
+  if(hopLe(p.hsk1CourseIndex,HSK1_LESSONS.length))hsk1CourseIndex=p.hsk1CourseIndex;
+  if(hopLe(p.baiDangDoc,BAI_DOC.length))baiDangDoc=p.baiDangDoc;
+  if(hopLe(p.baiDangNghe,BAI_DOC.length))baiDangNghe=p.baiDangNghe;
+  if(hopLe(p.dongNghe,5))dongNghe=p.dongNghe;
+  if(hopLe(p.chuNoi,CHU_DE_THUC_HANH.length))chuNoi=p.chuNoi;
+  if(hopLe(p.chuViet,CHU_DE_THUC_HANH.length))chuViet=p.chuViet;
+  if(hopLe(p.baiDangHoc,NGU_PHAP.length) && moDuoc(p.baiDangHoc)){
+    baiDangHoc=p.baiDangHoc;batDauBai(!!p.cheDoThi);
+  }
+  dangKhoiPhucViTri=true;
+  moTrang(p.trang);
+  const finish=()=>{
+    if(p.trang==="Lộ trình HSK 1" && tiepTucHocData.amThanhGanNhat && typeof document.querySelectorAll==="function"){
+      for(const audio of document.querySelectorAll("audio[data-resume-key]")){
+        if(audio.dataset.resumeKey===tiepTucHocData.amThanhGanNhat){
+          const section=audio.closest("details");if(section)section.open=true;
+        }
+      }
+    }
+    cuonDenViTri(p.scroll);dangKhoiPhucViTri=false;capNhatViTriHoc();
+  };
+  if(typeof requestAnimationFrame==="function")requestAnimationFrame(finish);else finish();
+}
+function veLoiNhacTiepTuc(){
+  const p=tiepTucHocData.viTri,ten=tenViTriHoc(p);
+  if(!ten)return;
+  const box=el("section","","example feedback good");
+  box.append(el("h2","Tiếp tục học"),el("p","Lần gần nhất bạn ở "+thoat(ten)+"."),
+    nut("Tiếp tục tại vị trí đã lưu →",tiepTucViTriHoc,"primary"));
+  main.append(box);
+}
+function chuyenTrangHoc(){
+  if(!dangKhoiPhucViTri)cuonDenViTri(0);
+}
+if(typeof window.addEventListener==="function"){
+  window.addEventListener("scroll",()=>{
+    if(cuonHen!==null)clearTimeout(cuonHen);
+    cuonHen=setTimeout(()=>{cuonHen=null;capNhatViTriHoc();},300);
+  },{passive:true});
+  window.addEventListener("pagehide",()=>capNhatViTriHoc());
 }
 
 </script>
