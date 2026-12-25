@@ -7,6 +7,7 @@
 <meta name="description" content="Lộ trình tiếng Trung cho người mới bắt đầu, học từ phát âm cơ bản đến HSK 1.">
 <meta name="theme-color" content="#ff4d8d">
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" type="image/jpeg" href="cna-logo.jpg">
 <style>
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -135,6 +136,9 @@ header{
   box-shadow:0 16px 35px rgba(124,60,255,.16),0 8px 0 rgba(255,228,94,.45);
   overflow:hidden;
 }
+header .brand-row{position:relative;z-index:2;display:flex;align-items:center;gap:14px}
+.brand-logo{width:76px;height:76px;flex:none;object-fit:cover;border-radius:18px;border:3px solid rgba(255,255,255,.92);box-shadow:0 8px 22px rgba(124,60,255,.18)}
+.brand-copy{min-width:0}
 header::after{
   content:"";
   position:absolute;
@@ -160,6 +164,7 @@ h1{
   color:transparent;
   text-shadow:0 2px 18px rgba(124,60,255,.10);
 }
+.brand-copy h1{width:auto}
 h2{
   color:#3d1c78;
   padding-left:10px;
@@ -293,6 +298,8 @@ textarea{border-color:#b59cff;background:rgba(255,255,255,.96)}
 @media (max-width:600px){
   .wrap{padding-top:12px}
   header{padding:16px 14px;border-radius:18px}
+  header .brand-row{gap:10px}
+  .brand-logo{width:58px;height:58px;border-radius:14px}
   h1{font-size:1.55rem}
   .card{min-height:330px}
   body{background-attachment:scroll}
@@ -305,8 +312,13 @@ textarea{border-color:#b59cff;background:rgba(255,255,255,.96)}
 
 <div class="wrap">
   <header>
-    <h1>Lộ trình tiếng Trung CNA</h1>
-    <p class="muted">Mục tiêu: từ số 0 đến HSK 1 · học 60 phút mỗi ngày<br>Bắt đầu bằng Pinyin, thanh điệu và chữ Hán cơ bản</p>
+    <div class="brand-row">
+      <img class="brand-logo" src="cna-logo.jpg" alt="Logo CNA">
+      <div class="brand-copy">
+        <h1>Lộ trình tiếng Trung CNA</h1>
+        <p class="muted">Mục tiêu: từ số 0 đến HSK 1 · học 60 phút mỗi ngày<br>Bắt đầu bằng Pinyin, thanh điệu và chữ Hán cơ bản</p>
+      </div>
+    </div>
     <nav id="nav" aria-label="Menu"></nav>
   </header>
   <main id="main"></main>

@@ -2,6 +2,10 @@
 const fs=require("fs"), path=require("path");
 const root=__dirname;
 let html=fs.readFileSync(path.join(root,"Lộ trình tiếng Trung CNA.html"),"utf8");
+const logo=fs.readFileSync(path.join(root,"cna-logo.jpg")).toString("base64");
+const logoData="data:image/jpeg;base64,"+logo;
+html=html.replaceAll('href="cna-logo.jpg"','href="'+logoData+'"');
+html=html.replaceAll('src="cna-logo.jpg"','src="'+logoData+'"');
 for(const name of ["cna-data.js","cna-app.js","cna-practice.js"]){
   const tag='<script src="'+name+'"></script>';
   if(!html.includes(tag)) throw Error("Không tìm thấy "+tag);
