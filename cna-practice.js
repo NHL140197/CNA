@@ -1,4 +1,4 @@
-// Chủ đề nói và viết dành cho người học từ cơ bản đến HSK 3.
+// Chủ đề HSK 1 là lộ trình chính; HSK 2–3 được giữ làm bài tập mở rộng.
 const CHU_DE_THUC_HANH = [
   {ten:"Giới thiệu bản thân",cap:1,goiY:["Bạn tên gì và đến từ đâu?","Bạn học hay làm việc ở đâu?","Bạn thích làm gì?"],
     tu:"名字|míngzi|tên;来自|láizì|đến từ;学生|xuésheng|học sinh;喜欢|xǐhuan|thích",
@@ -115,7 +115,7 @@ async function copyChua(bai,ten,status){
   const prompt="Hãy chữa bài tiếng Trung của tôi về chủ đề «"+ten+"».\n"+
     "1. Sửa lỗi từ vựng, ngữ pháp và diễn đạt, giữ đúng ý của tôi.\n"+
     "2. Giải thích từng lỗi bằng tiếng Việt, kèm ví dụ khi cần.\n"+
-    "3. Viết lại tự nhiên và hay hơn ở trình độ cao hơn một chút, khoảng HSK 3–4.\n"+
+    "3. Viết lại tự nhiên, giữ từ vựng và ngữ pháp phù hợp người học mới đến HSK 1.\n"+
     "Bài của tôi\n"+bai;
   try {
     if(!navigator.clipboard) throw Error("clipboard");
@@ -127,9 +127,56 @@ async function copyChua(bai,ten,status){
     try{if(document.execCommand("copy")){status.textContent="Đã copy yêu cầu và bài của bạn.";}}catch(_){}
   }
 }
+function xuatBanSao(status){
+  const progress=JSON.parse(JSON.stringify(luu));
+  if(dongHocId!==null&&hocNgay===maNgay(new Date()))
+    progress.thoiLuong[hocNgay]=(progress.thoiLuong[hocNgay]||0)+Math.floor((Date.now()-hocBatDau)/1000);
+  const backup={format:"cna-local-backup",version:1,exportedAt:new Date().toISOString(),
+    progress,learning:hoc,practice:thucHanh};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="cna-backup-"+maNgay(new Date())+".json";
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  status.textContent="Đã tải bản sao lưu. Hãy cất file ở nơi an toàn.";
+}
+function laDoiTuong(value){return !!value&&typeof value==="object"&&!Array.isArray(value);}
+function nhapBanSao(file,status){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onerror=()=>{status.textContent="Không đọc được file sao lưu.";};
+  reader.onload=()=>{
+    let data;
+    try{data=JSON.parse(String(reader.result));}
+    catch(_){status.textContent="File không phải JSON hợp lệ.";return;}
+    const valid=data?.format==="cna-local-backup"&&data.version===1&&
+      laDoiTuong(data.progress)&&laDoiTuong(data.progress.ngay)&&laDoiTuong(data.progress.thuoc)&&
+      laDoiTuong(data.learning)&&laDoiTuong(data.learning.ketQua)&&
+      laDoiTuong(data.practice)&&laDoiTuong(data.practice.nhap)&&
+      laDoiTuong(data.practice.nhap.noi)&&laDoiTuong(data.practice.nhap.viet)&&
+      Array.isArray(data.practice.lichSu);
+    if(!valid){status.textContent="Cấu trúc hoặc phiên bản file sao lưu không được hỗ trợ.";return;}
+    if(!confirm("Khôi phục sẽ thay thế tiến độ, bản nháp và lịch sử hiện tại trên trình duyệt này. Bạn đã sao lưu dữ liệu hiện tại chưa?"))return;
+    const entries=[
+      [KHOA,JSON.stringify({ngay:data.progress.ngay,thuoc:data.progress.thuoc,thoiLuong:data.progress.thoiLuong||{}})],
+      [KHOA_HOC,JSON.stringify(data.learning)],
+      [KHOA_THUC_HANH,JSON.stringify(data.practice)]
+    ];
+    const previous=entries.map(([key])=>[key,localStorage.getItem(key)]);
+    try{
+      entries.forEach(([key,value])=>localStorage.setItem(key,value));
+      location.reload();
+    }catch(error){
+      previous.forEach(([key,value])=>{
+        try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}catch(_){}
+      });
+      status.textContent="Không khôi phục được dữ liệu: "+error.message;
+    }
+  };
+  reader.readAsText(file);
+}
 function veThucHanh(loai){
   const noi=loai==="noi", idx=noi?chuNoi:chuViet, b=CHU_DE_THUC_HANH[idx];
-  dauMuc(noi?"Luyện nói":"Luyện viết","Chọn một trong 10 chủ đề, tự làm bài rồi lưu vào lịch sử.");
+  dauMuc(noi?"Luyện nói":"Luyện viết","Ưu tiên chủ đề HSK 1; các chủ đề HSK 2–3 được giữ làm phần mở rộng.");
   const list=el("div","","chips");
   CHU_DE_THUC_HANH.forEach((t,i)=>list.append(nut((i+1)+". "+thoat(t.ten),()=>{
     dungHoatDongMoi();if(noi)chuNoi=i;else chuViet=i;ve();
@@ -181,7 +228,18 @@ function veThucHanh(loai){
   main.append(actions,status);
 }
 function veLichSu(){
-  dauMuc("Lịch sử học","Xem ngày học, điểm và các bài nói, bài viết đã lưu trên thiết bị này.");
+  dauMuc("Lịch sử học","Dữ liệu lưu trên thiết bị này. Dùng sao lưu để chuyển trình duyệt hoặc khôi phục dữ liệu.");
+  const status=el("p","Sao lưu không đồng bộ dữ liệu lên mạng.","muted");
+  const file=el("input","");
+  file.type="file";file.accept="application/json,.json";file.hidden=true;
+  file.onchange=()=>nhapBanSao(file.files?.[0],status);
+  const actions=el("div","","history-actions");
+  actions.append(nut("Tải bản sao lưu",()=>xuatBanSao(status),"primary"),
+    nut("Khôi phục từ file",()=>file.click()),nut("Xóa lịch sử và checklist",()=>{
+      if(!confirm("Xóa toàn bộ lịch sử hoạt động và checklist ngày? Tiến độ từ vựng, ngữ pháp và bản nháp sẽ được giữ lại."))return;
+      thucHanh.lichSu=[];luu.ngay={};ghiThucHanh();ghi();ve();
+    }));
+  main.append(actions,file,status);
   const cu=Object.entries(luu.ngay).filter(([ngay])=>!thucHanh.lichSu.some(e=>e.ngay===ngay && e.loai==="Trang chủ"))
     .map(([ngay,items])=>({ngay,gio:ngay+"T00:00:00",loai:"Trang chủ",ten:"Việc học hôm đó",diem:items.filter(Boolean).length,thangDiem:SO_VIEC,bai:""}));
   if(!thucHanh.lichSu.length && !cu.length){

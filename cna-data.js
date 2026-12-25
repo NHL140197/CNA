@@ -187,3 +187,58 @@ Hai người trò chuyện thế nào?|Rất vui|Rất buồn|Rất ít
 Hai người đã làm xong việc gì?|Ăn cơm|Đọc sách|Uống cà phê
 Khi nào người kể sẽ lại đến nếu rảnh?|Tuần sau|Ngày mai|Tháng sau`
 ];
+
+const BAI_NEN_TANG = [
+  {
+    ten:"Tiếng Trung và Pinyin",
+    moTa:"Trước khi học từ, làm quen với chữ Hán và cách Pinyin ghi âm để đọc từ mới.",
+    ghiNho:[
+      "Chữ Hán (汉字) là chữ viết; Pinyin dùng chữ cái Latin và dấu thanh để ghi cách đọc.",
+      "Một âm tiết thường gồm thanh mẫu (âm đầu), vận mẫu (phần vần) và thanh điệu.",
+      "Pinyin giúp đọc chữ mới nhưng không thay thế việc nhận diện chữ Hán."
+    ],
+    mau:[["你好","nǐ hǎo","xin chào"],["中文","Zhōngwén","tiếng Trung"]]
+  },
+  {
+    ten:"Bốn thanh điệu và thanh nhẹ",
+    moTa:"Thanh điệu làm thay đổi nghĩa. Hãy đọc chậm, nghe mẫu và tập phân biệt cao độ.",
+    ghiNho:[
+      "Thanh 1: cao và ngang (mā); thanh 2: đi lên (má).",
+      "Thanh 3: hạ xuống rồi lên (mǎ); thanh 4: đi xuống dứt khoát (mà).",
+      "Thanh nhẹ không có dấu, thường đọc ngắn và nhẹ. Ví dụ 吗 ma trong câu hỏi."
+    ],
+    mau:[["妈","mā","mẹ"],["麻","má","cây gai"],["马","mǎ","ngựa"],["骂","mà","mắng"],["吗","ma","trợ từ hỏi"]]
+  },
+  {
+    ten:"Thanh mẫu, vận mẫu và ghép âm",
+    moTa:"Ghép âm đầu với phần vần rồi đọc thanh điệu. Không đọc tên chữ cái tiếng Việt thay cho âm Pinyin.",
+    ghiNho:[
+      "Thanh mẫu thường gặp: b, p, m, f, d, t, n, l, g, k, h.",
+      "Các nhóm âm cần nghe kỹ: zh/ch/sh/r; z/c/s; j/q/x.",
+      "Vận mẫu cơ bản: a, o, e, i, u, ü; các vần ghép gồm ai, ei, ao, ou, an, en, ang, eng, ong.",
+      "Sau j, q, x, âm ü thường viết thành u: xu, ju, qu."
+    ],
+    mau:[["爸","bà","bố"],["你","nǐ","bạn"],["好","hǎo","tốt; khỏe"]]
+  },
+  {
+    ten:"Làm quen với chữ Hán và nét viết",
+    moTa:"Chữ Hán được tạo từ các nét theo thứ tự nhất quán. Bắt đầu bằng việc quan sát cấu tạo và chép chậm.",
+    ghiNho:[
+      "Nét ngang thường viết trước nét sổ; nét phẩy thường viết trước nét mác.",
+      "Viết từ trên xuống dưới, từ trái sang phải; phần ngoài thường viết trước phần trong.",
+      "Giữ các nét trong một khung vuông cân đối. Hãy tra thứ tự nét khi học chữ mới."
+    ],
+    mau:[["一","yī","một"],["人","rén","người"],["口","kǒu","miệng"]]
+  },
+  {
+    ten:"Câu chào và giới thiệu đầu tiên",
+    moTa:"Dùng các câu ngắn quen thuộc để bắt đầu giao tiếp. Nghe, đọc theo rồi thay tên bằng tên của bạn.",
+    ghiNho:[
+      "你好！— Xin chào!",
+      "我叫……。— Tôi tên là…",
+      "我是越南人。— Tôi là người Việt Nam.",
+      "谢谢！— Cảm ơn!  再见！— Tạm biệt!"
+    ],
+    mau:[["你好！","Nǐ hǎo!","Xin chào!"],["我叫小安。","Wǒ jiào Xiǎo Ān.","Tôi tên là Tiểu An."],["谢谢！","Xièxie!","Cảm ơn!"]]
+  }
+];

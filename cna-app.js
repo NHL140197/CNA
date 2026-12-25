@@ -1,6 +1,6 @@
 // Tiến độ mới dùng khóa riêng để giữ nguyên dữ liệu từ vựng cũ.
 const KHOA_HOC = "cna-ngu-phap-doc-nghe-v1";
-let hoc = {ketQua:{}, xem:{}, kho:{}, doc:{}, nghe:{}};
+let hoc = {ketQua:{}, xem:{}, kho:{}, doc:{}, nghe:{}, nenTang:{}};
 try {
   const saved = JSON.parse(localStorage.getItem(KHOA_HOC) || "{}");
   hoc = {...hoc, ...saved};
@@ -11,6 +11,7 @@ function ghiHoc(){
 }
 let baiDangHoc=0, baiDangDoc=0, baiDangNghe=0, cheDoThi=false, boCau=[], traLoi={}, ketQua=null;
 let hienDich=false, tuMo=-1, dongNghe=0, daGuiChep=false;
+let yeuCauAmThanhTu=0, nhanDienTuVung=null;
 const thoat = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const chuan = s => String(s||"").normalize("NFC").toLowerCase().replace(/[\s，。？！、,.!?;:：；“”‘’'"]/g,"");
 const daQua = i => (hoc.ketQua[i]||0)>=6;
@@ -30,6 +31,101 @@ function docGiong(s,rate=1){
   if(voice) u.voice=voice;
   window.speechSynthesis.speak(u);
 }
+function dungDocTuVung(){
+  const status=document.getElementById("vocab-audio-status");
+  const wasActive=status?.dataset.active==="true";
+  yeuCauAmThanhTu++;
+  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  if(nhanDienTuVung){
+    const recognition=nhanDienTuVung;nhanDienTuVung=null;
+    try{recognition.stop();}catch(_){}
+  }
+  if(status){
+    status.dataset.active="false";
+    if(wasActive)status.textContent="Đã dừng âm thanh hoặc microphone.";
+  }
+}
+function phatMauTuVung(texts,rate,status){
+  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
+    status.textContent="Trình duyệt này không hỗ trợ phát giọng đọc. Microphone không bắt buộc để nghe mẫu.";
+    return;
+  }
+  dungDocTuVung();
+  const request=yeuCauAmThanhTu;
+  const synthesis=window.speechSynthesis;
+  const voices=synthesis.getVoices();
+  const voice=voices.find(v=>/^zh[-_]CN$/i.test(v.lang))||voices.find(v=>/^zh/i.test(v.lang));
+  const notice=voice?"":"Không thấy giọng tiếng Trung trong danh sách; đang yêu cầu zh-CN, chất lượng tùy trình duyệt/thiết bị. ";
+  status.dataset.active="true";
+  texts.forEach((text,index)=>{
+    const utterance=new SpeechSynthesisUtterance(text);
+    utterance.lang="zh-CN";utterance.rate=rate;
+    if(voice)utterance.voice=voice;
+    utterance.onstart=()=>{
+      if(request===yeuCauAmThanhTu)status.textContent=notice+"Đang phát mẫu "+(index+1)+"/"+texts.length+"…";
+    };
+    utterance.onend=()=>{
+      if(request===yeuCauAmThanhTu&&index===texts.length-1){
+        status.dataset.active="false";
+        status.textContent=notice+"Đã nghe xong. Hãy đọc theo rồi nhấn nghe lại để so sánh.";
+      }
+    };
+    utterance.onerror=event=>{
+      if(request!==yeuCauAmThanhTu)return;
+      status.dataset.active="false";
+      status.textContent=event.error==="voice-unavailable"
+        ?"Không có giọng Mandarin khả dụng trên thiết bị."
+        :"Không phát được âm thanh ("+event.error+"). Hãy thử lại hoặc kiểm tra giọng đọc của thiết bị.";
+    };
+    synthesis.speak(utterance);
+  });
+}
+function batNhanDienTuVung(status){
+  dungDocTuVung();
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){
+    status.dataset.active="false";
+    status.textContent="Trình duyệt không hỗ trợ nhận diện giọng nói tiếng Trung. Bạn vẫn có thể nghe mẫu và tự đọc theo.";
+    return;
+  }
+  const recognition=new Recognition();
+  nhanDienTuVung=recognition;
+  recognition.lang="zh-CN";recognition.continuous=false;recognition.interimResults=false;
+  status.dataset.active="true";
+  status.textContent="Đang nghe microphone… Hãy đọc thành tiếng.";
+  recognition.onresult=event=>{
+    if(nhanDienTuVung!==recognition)return;
+    const transcript=Array.from(event.results).map(result=>result[0]?.transcript||"").join("").trim();
+    status.textContent=transcript
+      ?"Nhận diện được: "+transcript+". Đây chỉ là bản nhận diện, không phải điểm đánh giá phát âm."
+      :"Chưa nhận diện được lời đọc. Bạn có thể thử lại.";
+  };
+  recognition.onerror=event=>{
+    if(nhanDienTuVung!==recognition)return;
+    status.dataset.active="false";
+    status.textContent=event.error==="not-allowed"||event.error==="service-not-allowed"
+      ?"Chưa được cấp quyền microphone. Bạn vẫn có thể nghe mẫu mà không cần microphone."
+      :"Không nhận diện được tiếng nói ("+event.error+"). Bạn vẫn có thể nghe mẫu và tự đọc theo.";
+  };
+  recognition.onend=()=>{
+    if(nhanDienTuVung===recognition)nhanDienTuVung=null;
+    status.dataset.active="false";
+    if(status.textContent.startsWith("Đang nghe microphone"))
+      status.textContent="Đã dừng nghe. Bản nhận diện không chấm điểm phát âm.";
+  };
+  try{recognition.start();}
+  catch(error){
+    if(nhanDienTuVung===recognition)nhanDienTuVung=null;
+    status.dataset.active="false";
+    status.textContent="Không mở được microphone: "+error.message+". Bạn vẫn có thể nghe mẫu.";
+  }
+}
+function ngheTuVung(t,mode,status){
+  if(mode==="word")phatMauTuVung([t.han],1,status);
+  else if(mode==="slow")phatMauTuVung([t.han],0.7,status);
+  else if(mode==="example")phatMauTuVung([t.cau],1,status);
+  else phatMauTuVung([t.han,t.cau],0.85,status);
+}
 function dauMuc(ten,moTa){
   main.append(el("h2",thoat(ten)),el("p",thoat(moTa),"muted"));
 }
@@ -37,7 +133,8 @@ function chonBai(ds,idx,doi,khoa=()=>false){
   const box=el("div","","lesson-list");
   [1,2,3].forEach(cap=>{
     const group=el("details",""); group.open=ds[idx]?.cap===cap;
-    group.append(el("summary","HSK "+cap+" · "+ds.filter(b=>b.cap===cap).length+" bài"));
+    const label=cap===1?"HSK 1 · Lộ trình chính":"Mở rộng · HSK "+cap;
+    group.append(el("summary",label+" · "+ds.filter(b=>b.cap===cap).length+" bài"));
     ds.forEach((b,i)=>{
       if(b.cap!==cap)return;
       const btn=nut(thoat((i+1)+". "+b.ten)+(khoa(i)?" · Chưa mở":""),
@@ -141,22 +238,27 @@ function veBaiTap(){
   main.append(form,submit);
 }
 function luuDiem(){
+  const attempt=baiDangHoc+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);
   if(cheDoThi && ketQua){
     hoc.kiemTra= hoc.kiemTra || {};
     hoc.kiemTra[baiDangHoc]=Math.max(hoc.kiemTra[baiDangHoc]||0,ketQua.filter(Boolean).length);
-    ghiLichSu("Kiểm tra ngữ pháp",baiDangHoc,NGU_PHAP[baiDangHoc].ten,ketQua.filter(Boolean).length,"",5);
+    ghiLichSu("Kiểm tra ngữ pháp",attempt,NGU_PHAP[baiDangHoc].ten,ketQua.filter(Boolean).length,"",5);
     ghiHoc();
   } else if(ketQua){
     const score=ketQua.filter(Boolean).length;
-    ghiLichSu("Ngữ pháp",baiDangHoc,NGU_PHAP[baiDangHoc].ten,score,"",8);
+    ghiLichSu("Ngữ pháp",attempt,NGU_PHAP[baiDangHoc].ten,score,"",8);
     hoc.ketQua[baiDangHoc]=Math.max(hoc.ketQua[baiDangHoc]||0,score);
     ghiHoc();
   }
 }
 function veNguPhap(){
   if(!boCau.length) batDauBai();
-  dauMuc("Ngữ pháp","Học theo thứ tự từ nền tảng. Đạt ít nhất 6/8 câu để mở bài tiếp theo.");
-  main.append(el("p","Đã đạt "+NGU_PHAP.filter((_,i)=>daQua(i)).length+"/"+NGU_PHAP.length+" bài.","feedback good"));
+  const hsk1=NGU_PHAP.filter(b=>b.cap===1).length;
+  const daDatHsk1=NGU_PHAP.filter((b,i)=>b.cap===1&&daQua(i)).length;
+  const moRong=NGU_PHAP.filter(b=>b.cap>1).length;
+  const moRongDat=NGU_PHAP.filter((b,i)=>b.cap>1&&daQua(i)).length;
+  dauMuc("Ngữ pháp","Bắt đầu sau mục Nền tảng. Đạt ít nhất 6/8 câu để mở bài tiếp theo; HSK 2–3 là phần mở rộng.");
+  main.append(el("p","Lộ trình HSK 1: "+daDatHsk1+"/"+hsk1+" bài · Mở rộng HSK 2–3: "+moRongDat+"/"+moRong+" bài.","feedback good"));
   main.append(chonBai(NGU_PHAP,baiDangHoc,i=>{
     baiDangHoc=i;hoc.cuoi=i;hoc.xem[i]=true;ghiHoc();batDauBai();ve();
   },i=>!moDuoc(i) && !hoc.kho["g"+i]));
@@ -321,7 +423,7 @@ function tachTu(s){
   return out;
 }
 function veDoc(){
-  dauMuc("Đọc hiểu","Chọn bài theo cấp độ. Chạm vào từ để xem nghĩa.");
+  dauMuc("Đọc hiểu","Bắt đầu với HSK 1; các bài HSK 2–3 được giữ làm nội dung mở rộng. Chạm vào từ để xem nghĩa.");
   main.append(chonBai(BAI_DOC,baiDangDoc,i=>{baiDangDoc=i;hienDich=false;tuMo=-1;ve();}));
   const b=BAI_DOC[baiDangDoc], ds=docDong(b);
   main.append(el("h2",thoat(b.ten)),nut(hienDich?"Ẩn bản dịch":"Hiện bản dịch",()=>{hienDich=!hienDich;ve();}));
@@ -359,7 +461,7 @@ function veDoc(){
   let pending={...(ans.answers||{})};
   form.onsubmit=e=>{e.preventDefault();if(ds.some((_,i)=>!pending[i]))return alert("Hãy trả lời đủ 5 câu.");
     hoc.doc[key]={answers:pending,score:CAU_HOI_DOC[baiDangDoc].split("\n").filter((line,i)=>pending[i]===line.split("|")[1]).length};
-    ghiLichSu("Đọc",baiDangDoc,b.ten,hoc.doc[key].score,"",5);ghiHoc();ve();};
+    ghiLichSu("Đọc",baiDangDoc+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),b.ten,hoc.doc[key].score,"",5);ghiHoc();ve();};
   if(ans.answers) main.append(el("p","Điểm lần gần nhất "+ans.score+"/5","feedback good"));
   const submit=el("button","Chấm đọc hiểu","primary");submit.type="submit";form.append(submit);main.append(form);
 }
@@ -393,19 +495,19 @@ function veNghe(){
     }
     const errors=row[want.length];
     hoc.nghe[key]={answer:input.value,errors,score:Math.max(0,Math.round(100*(1-errors/Math.max(want.length,got.length))))};
-    ghiLichSu("Nghe",key,b.ten+" · Câu "+(dongNghe+1),hoc.nghe[key].score,"",100);
+    ghiLichSu("Nghe",key+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),b.ten+" · Câu "+(dongNghe+1),hoc.nghe[key].score,"",100);
     ghiHoc();daGuiChep=true;ve();
   };
   main.append(form);
   const result=hoc.nghe[key];
-  if(result && daGuiChep) main.append(el("div","<strong>"+result.score+"/100 · "+(result.errors===0?"Chính xác":"Cần sửa "+result.errors+" chữ")+"</strong><br><span class='han'>"+thoat(d.han)+"</span><br>"+thoat(d.py)+"<br>"+thoat(d.vi),"feedback good"));
+  if(result) main.append(el("div","<strong>"+result.score+"/100 · "+(result.errors===0?"Chính xác":"Cần sửa "+result.errors+" chữ")+"</strong><br><span class='han'>"+thoat(d.han)+"</span><br>"+thoat(d.py)+"<br>"+thoat(d.vi),"feedback good"));
   const row=el("div","","row");
   function di(n){dungGiong();dongNghe=(dongNghe+n+ds.length)%ds.length;daGuiChep=false;ve();}
   row.append(nut("← Trước",()=>di(-1)),nut("Nghe lại",()=>docGiong(d.han)),nut("Sau →",()=>di(1)));
   main.append(row);
 }
 function veOnTap(){
-  dauMuc("Ôn tập","Các bài được đánh dấu chưa hiểu và tiến độ học của bạn.");
+  dauMuc("Ôn tập","Các bài được đánh dấu chưa hiểu và tiến độ HSK 1; nội dung HSK 2–3 là phần mở rộng.");
   const flagged=NGU_PHAP.map((b,i)=>({b,i})).filter(({i})=>hoc.kho["g"+i]);
   if(!flagged.length) main.append(el("p","Chưa có bài nào được đánh dấu. Bạn có thể đánh dấu trong mục Ngữ pháp.","feedback"));
   flagged.forEach(({b,i})=>main.append(nut("Ôn bài "+(i+1)+" · "+thoat(b.ten),()=>{baiDangHoc=i;batDauBai();moTrang("Ngữ pháp");})));
@@ -419,6 +521,34 @@ function veOnTap(){
   const reads=Object.keys(hoc.doc);
   main.append(el("p","Bài đọc đã kiểm tra: "+reads.length+"/"+BAI_DOC.length),
     el("p","Câu nghe đã chép: "+Object.keys(hoc.nghe).length+"/"+(BAI_DOC.length*5)));
+}
+
+function veNenTang(){
+  const done=hoc.nenTang||{};
+  const count=BAI_NEN_TANG.filter((_,i)=>done[i]).length;
+  dauMuc("Nền tảng · Bắt đầu từ số 0","Học lần lượt các bài nhập môn trước khi chuyển sang từ vựng và ngữ pháp HSK 1.");
+  main.append(el("p","Đã hoàn thành "+count+"/"+BAI_NEN_TANG.length+" bài nền tảng.","feedback good"));
+  BAI_NEN_TANG.forEach((b,i)=>{
+    const box=el("section","","example foundation");
+    box.append(el("h2","Bài "+(i+1)+" · "+thoat(b.ten)),el("p",thoat(b.moTa)));
+    const notes=el("ul","","foundation-list");
+    b.ghiNho.forEach(line=>notes.append(el("li",thoat(line))));
+    box.append(notes);
+    b.mau.forEach(([han,py,vi])=>{
+      const sample=el("div","","foundation-example");
+      sample.append(el("span",thoat(han),"han"),el("span",thoat(py),"pinyin"),el("span",thoat(vi)));
+      sample.append(nut("▶ Nghe",()=>docGiong(han)));
+      box.append(sample);
+    });
+    const mark=nut(done[i]?"✓ Đã học":"Đánh dấu đã học",()=>{
+      hoc.nenTang=hoc.nenTang||{};
+      hoc.nenTang[i]=!hoc.nenTang[i];
+      ghiHoc();ve();
+    },done[i]?"primary":"");
+    box.append(mark);
+    main.append(box);
+  });
+  main.append(nut("Bắt đầu học từ vựng HSK 1 →",()=>moTrang("Từ vựng"),"primary"));
 }
 if(Number.isInteger(hoc.cuoi) && hoc.cuoi>=0 && hoc.cuoi<NGU_PHAP.length && moDuoc(hoc.cuoi)){
   baiDangHoc=hoc.cuoi;

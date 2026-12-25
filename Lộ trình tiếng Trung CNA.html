@@ -1,7 +1,21 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Lộ trình tiếng Trung CNA</title>
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lộ trình tiếng Trung CNA · Từ số 0 đến HSK 1</title>
+<meta name="description" content="Lộ trình tiếng Trung cho người mới bắt đầu, học từ phát âm cơ bản đến HSK 1.">
+<meta name="theme-color" content="#ff4d8d">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Trang tự học tiếng Trung bằng tiếng Việt từ số 0 đến HSK3.">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+</style>
+</head>
+<body>
 <style>
 /* Bố cục: một cột rộng tối đa 860px, menu dạng lưới, thẻ từ kiểu ô tập viết 田字格 */
 :root{--bg:#f3f6f5;--card:#ffffff;--fg:#17262b;--muted:#53666c;--line:#c9d6d4;--accent:#0b6b62;--on:#ffffff;--seal:#b3261e;--soft:#e2efec;
@@ -66,6 +80,7 @@ button.word{min-height:0;padding:0 2px;border:0;border-bottom:1px dotted var(--a
 </style>
 <style id="cna-neon-theme">
 :root{
+  color-scheme:light;
   --bg:#fff7fb;
   --card:rgba(255,255,255,.94);
   --fg:#23133f;
@@ -254,6 +269,27 @@ textarea{border-color:#b59cff;background:rgba(255,255,255,.96)}
   border-style:solid;
   background:linear-gradient(135deg,#fff0a8,#ffc9df,#bbf5ec);
 }
+.foundation{border-left:6px solid #18c9c8}
+.foundation-progress{font-weight:800;color:#5427a8}
+.foundation-example{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.foundation-example .han{font-size:1.6rem}
+.foundation-list{padding-left:1.4rem}
+.study-clock{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.study-clock strong{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.study-clock .goal-met{color:#13865a}
+.history-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.vocab-practice{border:2px solid #c9afff;border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(255,245,220,.95))}
+.vocab-practice h3{margin:4px 0;color:#5427a8}
+.vocab-word{font-size:clamp(2.6rem,14vw,4.5rem);line-height:1.2;font-weight:800;text-align:center;color:#2d165e}
+.vocab-meaning{text-align:center;font-size:1.15rem;font-weight:700}
+.vocab-example{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.vocab-example .han{font-size:1.35rem}
+.vocab-audio-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.vocab-audio-controls button{min-height:52px;padding:9px;font-size:.95rem}
+.vocab-audio-status{min-height:2.8em;padding:9px 12px;border-radius:10px;background:#f0eaff;color:#3d1c78;font-size:.9rem}
+.vocab-audio-status[data-active="true"]{background:#fff0a8;color:#5427a8;font-weight:700}
+@media(max-width:380px){.row{grid-template-columns:1fr}.study-clock strong{width:100%}}
+@media(max-width:420px){.vocab-audio-controls button{min-height:54px;font-size:.9rem}}
 @media (max-width:600px){
   .wrap{padding-top:12px}
   header{padding:16px 14px;border-radius:18px}
@@ -270,7 +306,7 @@ textarea{border-color:#b59cff;background:rgba(255,255,255,.96)}
 <div class="wrap">
   <header>
     <h1>Lộ trình tiếng Trung CNA</h1>
-    <p class="muted">Mục tiêu: từ số 0 đến HSK3, mỗi ngày 60 phút<br>Để giao tiếp hằng ngày, làm việc, du học và du lịch</p>
+    <p class="muted">Mục tiêu: từ số 0 đến HSK 1 · học 60 phút mỗi ngày<br>Bắt đầu bằng Pinyin, thanh điệu và chữ Hán cơ bản</p>
     <nav id="nav" aria-label="Menu"></nav>
   </header>
   <main id="main"></main>
@@ -281,6 +317,28 @@ textarea{border-color:#b59cff;background:rgba(255,255,255,.96)}
    Muốn thêm bài: chép một khối { chuDe, tu:[...] } và sửa nội dung.
    Mỗi từ: [chữ Hán, pinyin, nghĩa, câu ví dụ, pinyin câu, nghĩa câu] */
 const BAI_HOC = [
+  { chuDe: "Chào hỏi và từ cơ bản", tu: [
+    ["你好","nǐ hǎo","xin chào","你好！","Nǐ hǎo!","Xin chào!"],
+    ["再见","zàijiàn","tạm biệt","明天再见。","Míngtiān zàijiàn.","Ngày mai gặp lại."],
+    ["我","wǒ","tôi","我是学生。","Wǒ shì xuésheng.","Tôi là học sinh."],
+    ["你","nǐ","bạn","你好吗？","Nǐ hǎo ma?","Bạn khỏe không?"],
+    ["他","tā","anh ấy","他是我的朋友。","Tā shì wǒ de péngyou.","Anh ấy là bạn tôi."],
+    ["是","shì","là","我是越南人。","Wǒ shì Yuènán rén.","Tôi là người Việt Nam."],
+    ["不","bù","không","我不是老师。","Wǒ bú shì lǎoshī.","Tôi không phải giáo viên."],
+    ["吗","ma","trợ từ hỏi","你是学生吗？","Nǐ shì xuésheng ma?","Bạn là học sinh à?"],
+    ["什么","shénme","gì","你叫什么名字？","Nǐ jiào shénme míngzi?","Bạn tên là gì?"],
+    ["叫","jiào","tên là, gọi là","我叫小安。","Wǒ jiào Xiǎo Ān.","Tôi tên là Tiểu An."],
+    ["一","yī","một","我有一个苹果。","Wǒ yǒu yí ge píngguǒ.","Tôi có một quả táo."],
+    ["二","èr","hai","我有两个朋友。","Wǒ yǒu liǎng ge péngyou.","Tôi có hai người bạn."],
+    ["三","sān","ba","我买三个苹果。","Wǒ mǎi sān ge píngguǒ.","Tôi mua ba quả táo."],
+    ["四","sì","bốn","我家有四口人。","Wǒ jiā yǒu sì kǒu rén.","Nhà tôi có bốn người."],
+    ["五","wǔ","năm","现在五点。","Xiànzài wǔ diǎn.","Bây giờ là 5 giờ."],
+    ["中国","Zhōngguó","Trung Quốc","我想去中国。","Wǒ xiǎng qù Zhōngguó.","Tôi muốn đến Trung Quốc."],
+    ["人","rén","người","他是中国人。","Tā shì Zhōngguó rén.","Anh ấy là người Trung Quốc."],
+    ["谢谢","xièxie","cảm ơn","谢谢你！","Xièxie nǐ!","Cảm ơn bạn!"],
+    ["请","qǐng","xin mời, làm ơn","请坐。","Qǐng zuò.","Mời ngồi."],
+    ["对不起","duìbuqǐ","xin lỗi","对不起，我来晚了。","Duìbuqǐ, wǒ lái wǎn le.","Xin lỗi, tôi đến muộn."]
+  ]},
   { chuDe: "Đời sống hằng ngày", tu: [
     ["起床","qǐchuáng","thức dậy","我六点起床。","Wǒ liù diǎn qǐchuáng.","Tôi thức dậy lúc 6 giờ."],
     ["刷牙","shuā yá","đánh răng","我每天早上刷牙。","Wǒ měi tiān zǎoshang shuā yá.","Sáng nào tôi cũng đánh răng."],
@@ -307,13 +365,46 @@ const BAI_HOC = [
 
 const TU = BAI_HOC.flatMap(b => b.tu.map(t => ({han:t[0],py:t[1],vi:t[2],cau:t[3],cauPy:t[4],cauVi:t[5],chuDe:b.chuDe})));
 const KHOA = "cna-tien-do";
-let luu = {ngay:{}, thuoc:{}};
+let luu = {ngay:{}, thuoc:{}, thoiLuong:{}};
 let luuDuoc = true;
-try { const d = JSON.parse(localStorage.getItem(KHOA)); if (d) luu = {ngay:d.ngay||{}, thuoc:d.thuoc||{}}; }
+try { const d = JSON.parse(localStorage.getItem(KHOA)); if (d) luu = {ngay:d.ngay||{}, thuoc:d.thuoc||{}, thoiLuong:d.thoiLuong||{}}; }
 catch(e) { luuDuoc = false; }
 function ghi(){ try { localStorage.setItem(KHOA, JSON.stringify(luu)); } catch(e) { luuDuoc = false; } }
 
 const maNgay = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+let dongHocId=null,hocBatDau=0,hocNgay="";
+function tongGiayHoc(){
+  const today=maNgay(new Date());
+  return (luu.thoiLuong?.[today]||0)+(dongHocId!==null&&hocNgay===today?Math.floor((Date.now()-hocBatDau)/1000):0);
+}
+function hienDongHoHoc(){
+  const node=document.getElementById("thoi-gian-hoc");
+  if(!node)return;
+  const total=tongGiayHoc();
+  node.textContent=String(Math.floor(total/60)).padStart(2,"0")+":"+String(total%60).padStart(2,"0");
+  node.className=total>=3600?"goal-met":"";
+}
+function batDongHoHoc(){
+  if(dongHocId!==null)return;
+  hocBatDau=Date.now();hocNgay=maNgay(new Date(hocBatDau));
+  dongHocId=setInterval(()=>{
+    if(maNgay(new Date())!==hocNgay){tamDungDongHoHoc();return;}
+    hienDongHoHoc();
+    if(Date.now()-hocBatDau>=10000){
+      luu.thoiLuong[hocNgay]=(luu.thoiLuong[hocNgay]||0)+Math.floor((Date.now()-hocBatDau)/1000);
+      hocBatDau=Date.now();ghi();
+    }
+  },1000);
+}
+function tamDungDongHoHoc(){
+  if(dongHocId===null)return;
+  clearInterval(dongHocId);dongHocId=null;
+  const now=Date.now(),end=new Date(hocBatDau);
+  end.setHours(24,0,0,0);
+  const elapsed=Math.floor((Math.min(now,end.getTime())-hocBatDau)/1000);
+  if(elapsed>0){luu.thoiLuong[hocNgay]=(luu.thoiLuong[hocNgay]||0)+elapsed;ghi();}
+  hienDongHoHoc();
+}
 const SO_VIEC = 4;
 const xong = k => (luu.ngay[k]||[]).filter(Boolean).length === SO_VIEC;
 function chuoiNgay(){
@@ -330,19 +421,20 @@ function nhomHomNay(){
   return {so:i+1, batDau:i*10, tu:TU.slice(i*10, i*10+10)};
 }
 
-const MENU = ["Trang chủ","Từ vựng","Ngữ pháp","Nghe","Nói","Đọc","Viết","Ôn tập","Lịch sử"];
+const MENU = ["Trang chủ","Nền tảng","Từ vựng","Ngữ pháp","Nghe","Nói","Đọc","Viết","Ôn tập","Lịch sử"];
 let trang = "Trang chủ", viTri = 0, lat = false;
 const main = document.getElementById("main");
 const nut = (nhan, fn, lop) => { const b=document.createElement("button"); b.type="button"; b.innerHTML=nhan; if(lop)b.className=lop; b.onclick=fn; return b; };
 const el = (tag, html, lop) => { const e=document.createElement(tag); e.innerHTML=html; if(lop)e.className=lop; return e; };
 
-function moTrang(t){ dungGiong(); dungHoatDongMoi(); trang=t; lat=false; ve(); }
+function moTrang(t){ dungDocTuVung(); dungGiong(); dungHoatDongMoi(); trang=t; lat=false; ve(); }
 
 function ve(){
   const nav = document.getElementById("nav");
   nav.replaceChildren(...MENU.map(m => { const b=nut(m,()=>moTrang(m)); if(m===trang)b.setAttribute("aria-current","page"); return b; }));
   main.replaceChildren();
   if (trang==="Trang chủ") veTrangChu();
+  else if (trang==="Nền tảng") veNenTang();
   else if (trang==="Từ vựng") veTuVung();
   else if (trang==="Ngữ pháp") veNguPhap();
   else if (trang==="Đọc") veDoc();
@@ -358,16 +450,31 @@ function veTrangChu(){
   const k = maNgay(new Date()), nhom = nhomHomNay(), dau = luu.ngay[k]||[];
   const soXong = dau.filter(Boolean).length;
   const daThuoc = TU.filter(t => luu.thuoc[t.han]).length;
+  const nenTangDaHoc=BAI_NEN_TANG.filter((_,i)=>hoc.nenTang?.[i]).length;
   main.append(el("div",
     '<div class="stat"><b>'+chuoiNgay()+'</b>ngày học liên tiếp</div>'+
-    '<div class="stat"><b>'+daThuoc+'/'+TU.length+'</b>từ đã thuộc</div>',"stats"));
+    '<div class="stat"><b>'+daThuoc+'/'+TU.length+'</b>từ đã thuộc</div>'+
+    '<div class="stat"><b>'+nenTangDaHoc+'/'+BAI_NEN_TANG.length+'</b>bài nền tảng</div>',"stats"));
   if (!luuDuoc) main.append(el("p","Trình duyệt đang chặn lưu dữ liệu, tiến độ sẽ mất khi đóng trang."));
-  main.append(el("h2","Hôm nay học gì"), el("p",new Date().toLocaleDateString("vi-VN",{weekday:"long",day:"numeric",month:"numeric",year:"numeric"}),"muted"));
+  const clock=el("div","","example study-clock");
+  const time=el("strong","");
+  time.id="thoi-gian-hoc";
+  clock.append(el("span","Thời gian học hôm nay"),time);
+  clock.append(nut(dongHocId===null?"Bắt đầu học":"Tạm dừng",()=>{
+    if(dongHocId===null)batDongHoHoc();else tamDungDongHoHoc();
+    ve();
+  },dongHocId===null?"primary":""));
+  main.append(clock);
+  hienDongHoHoc();
+  main.append(el("section",
+    '<h2>Bắt đầu từ số 0</h2><p>Học Pinyin, thanh điệu, cách ghép âm và nét chữ trước khi vào lộ trình HSK 1.</p><p class="foundation-progress">Đã học '+nenTangDaHoc+'/'+BAI_NEN_TANG.length+' bài nền tảng</p>',
+    "example foundation"),nut("Mở bài nền tảng →",()=>moTrang("Nền tảng"),"primary"));
+  main.append(el("h2","Kế hoạch 60 phút hôm nay"), el("p",new Date().toLocaleDateString("vi-VN",{weekday:"long",day:"numeric",month:"numeric",year:"numeric"}),"muted"));
   const viec = [
-    ["Học 10 từ mới (20 phút)","Vào Từ vựng, lật thẻ nhóm "+nhom.so+": <span class='han'>"+nhom.tu.map(t=>t.han).join("、")+"</span>"],
-    ["Đọc to và đặt câu (15 phút)","Đọc mỗi câu ví dụ 3 lần. Tự nói thêm vài câu dùng khi giao tiếp, đi làm hoặc đi du lịch."],
-    ["Chép tay chữ Hán (15 phút)","Viết mỗi từ mới 5 lần ra giấy."],
-    ["Ôn lại (10 phút)","Nhìn chữ Hán, tự nói nghĩa rồi mới lật thẻ."]
+    ["Học nền tảng hoặc 10 từ mới (20 phút)",nenTangDaHoc<BAI_NEN_TANG.length?"Ưu tiên học bài nền tảng tiếp theo trước khi học từ mới.":"Vào Từ vựng, lật thẻ nhóm "+nhom.so+": <span class='han'>"+nhom.tu.map(t=>t.han).join("、")+"</span>"],
+    ["Nghe, đọc theo và đặt câu (15 phút)","Đọc câu mẫu chậm 3 lần, chú ý Pinyin và thanh điệu."],
+    ["Chép tay chữ Hán (15 phút)","Viết chữ mới chậm, theo đúng thứ tự nét."],
+    ["Ôn lại (10 phút)","Nhìn chữ Hán, tự nhớ cách đọc và nghĩa trước khi lật thẻ."]
   ];
   viec.forEach((v,i) => {
     const l = el("label",'<input type="checkbox" id="viec'+i+'"><span><strong>'+v[0]+'</strong><br>'+v[1]+'</span>',"task"+(dau[i]?" done":""));
@@ -381,26 +488,47 @@ function veTrangChu(){
 
 function veTuVung(){
   const t = TU[viTri];
-  main.append(el("h2","Từ vựng: "+t.chuDe), el("p","Thẻ "+(viTri+1)+"/"+TU.length+". Chạm vào thẻ để lật.","muted"));
+  main.append(el("h2","Từ vựng: "+t.chuDe),el("p","Bộ nhập môn và HSK 1 hiện có "+TU.length+" từ. Thẻ "+(viTri+1)+"/"+TU.length+". Chạm vào thẻ để lật.","muted"));
   const the = nut(lat
     ? '<span class="han" lang="zh-CN" style="font-size:3rem">'+t.han+'</span><span class="py">'+t.py+'</span><span class="vi">'+t.vi+'</span><span class="ex"><span class="han" lang="zh-CN">'+t.cau+'</span><br><span class="py" style="font-size:1.1rem">'+t.cauPy+'</span><br>'+t.cauVi+'</span>'
     : '<span class="han big" lang="zh-CN">'+t.han+'</span>',
-    () => { lat=!lat; ve(); document.querySelector(".card").focus(); }, "card"+(lat?" back":""));
+    () => { dungDocTuVung();lat=!lat;ve();document.querySelector(".card").focus(); }, "card"+(lat?" back":""));
   main.append(the);
+  const practice=el("section","","example vocab-practice");
+  practice.append(el("h3","Luyện nghe và đọc theo"),
+    el("p","Nhìn chữ Hán và Pinyin, nghe mẫu rồi đọc thành tiếng. Có thể lặp lại tùy ý; giọng đọc phụ thuộc thiết bị.","muted"),
+    el("div",'<div class="han vocab-word" lang="zh-CN">'+t.han+'</div><div class="pinyin" style="text-align:center">'+t.py+'</div><div class="vocab-meaning">'+t.vi+'</div>',""));
+  practice.append(el("div",'<div class="han" lang="zh-CN">'+t.cau+'</div><div class="pinyin">'+t.cauPy+'</div><div>'+t.cauVi+'</div>',"vocab-example"));
+  const status=el("p","Chọn nghe từ hoặc nghe câu mẫu; sau đó đọc theo và nhấn nghe lại. Microphone là tùy chọn.","vocab-audio-status");
+  status.id="vocab-audio-status";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+  const audioControls=el("div","","vocab-audio-controls");
+  audioControls.append(
+    nut("🔊 Nghe từ",()=>ngheTuVung(t,"word",status),"primary"),
+    nut("🐢 Nghe chậm",()=>ngheTuVung(t,"slow",status)),
+    nut("🎧 Nghe câu ví dụ",()=>ngheTuVung(t,"example",status)),
+    nut("🎤 Luyện đọc theo",()=>batNhanDienTuVung(status)),
+    nut("🔁 Nghe từ + câu lại",()=>ngheTuVung(t,"repeat",status)),
+    nut("⏹ Dừng",()=>dungDocTuVung())
+  );
+  practice.append(audioControls,status);
+  main.append(practice);
   const hang = el("div","","row");
-  const di = b => { viTri=(viTri+b+TU.length)%TU.length; lat=false; ve(); };
+  const di = b => { dungDocTuVung();viTri=(viTri+b+TU.length)%TU.length;lat=false;ve(); };
   hang.append(
     nut("← Trước", () => di(-1)),
-    nut(luu.thuoc[t.han] ? "✓ Đã thuộc" : "Đánh dấu thuộc", () => { luu.thuoc[t.han]=!luu.thuoc[t.han]; ghi(); ve(); }, luu.thuoc[t.han]?"primary":""),
+    nut(luu.thuoc[t.han] ? "✓ Đã thuộc" : "Đánh dấu thuộc", () => { dungDocTuVung();luu.thuoc[t.han]=!luu.thuoc[t.han];ghi();ve(); }, luu.thuoc[t.han]?"primary":""),
     nut("Sau →", () => di(1)));
   main.append(hang, el("h2","Tất cả "+TU.length+" từ"));
   const ds = el("div","","list");
   TU.forEach((w,i) => ds.append(nut('<span class="han" lang="zh-CN">'+w.han+'</span>'+w.py+'<small>'+w.vi+(luu.thuoc[w.han]?" ✓":"")+'</small>',
-    () => { viTri=i; lat=false; ve(); document.querySelector(".card").scrollIntoView({block:"center"}); }, luu.thuoc[w.han]?"known":"")));
+    () => { dungDocTuVung();viTri=i;lat=false;ve();document.querySelector(".card").scrollIntoView({block:"center"}); }, luu.thuoc[w.han]?"known":"")));
   main.append(ds);
 }
 /* Qua ngày mới mà trang vẫn mở thì vẽ lại */
-document.addEventListener("visibilitychange", () => { if (!document.hidden) ve(); });
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden){dungDocTuVung();tamDungDongHoHoc();}
+  else ve();
+});
 </script>
 <script src="cna-data.js"></script>
 <script src="cna-app.js"></script>
